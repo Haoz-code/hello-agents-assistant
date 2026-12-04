@@ -24,13 +24,14 @@
 
 **步骤**
 - [x] Python 3.13（本机已装）
-- [ ] 建虚拟环境并安装依赖：
+- [x] 建虚拟环境并安装依赖。项目所在磁盘不支持符号链接，所以虚拟环境放在 `~/.venvs/hello-agents`：
   ```bash
-  python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+  python3 -m venv ~/.venvs/hello-agents && source ~/.venvs/hello-agents/bin/activate && pip install -r requirements.txt
   ```
+  以后每次开新终端，先运行 `source ~/.venvs/hello-agents/bin/activate`
 - [ ] 复制 `.env.example` 为 `.env`，填入 DeepSeek API key（`.env` 已加入 `.gitignore`，不会上传到 GitHub）
-- [ ] 把 hello-agents 仓库克隆到 `data/hello-agents/`，当作知识库（这个目录不提交）
-- [ ] GitHub 同步：配置 git 用户名和邮箱，`gh auth login` 登录，建仓库并推送
+- [x] 把 hello-agents 仓库克隆到 `data/hello-agents/`，当作知识库（这个目录不提交）
+- [x] GitHub 同步：私有仓库 https://github.com/Haoz-code/hello-agents-assistant ，每完成一天提交一次 `Day N: …`
 - [ ] 建好下面的目录结构
 
 ```

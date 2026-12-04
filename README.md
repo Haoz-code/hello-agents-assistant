@@ -9,7 +9,7 @@
 ## 运行
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv ~/.venvs/hello-agents && source ~/.venvs/hello-agents/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # 然后填入你的 DeepSeek API key
 ```
