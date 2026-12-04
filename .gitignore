@@ -1,0 +1,15 @@
+# 密钥：绝不提交
+.env
+
+# 虚拟环境与缓存
+.venv/
+__pycache__/
+*.pyc
+
+# 知识库是别人的仓库，本地克隆即可，不提交
+data/hello-agents/
+
+# 运行时产生的长期记忆（含个人学习记录，按需决定是否提交）
+memory.json
+
+.DS_Store
