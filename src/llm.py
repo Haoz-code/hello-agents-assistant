@@ -18,9 +18,14 @@ client = OpenAI(
 MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
 
 
-def chat(messages, debug=False):
-    """把 messages 原样发给模型，返回完整的响应对象。"""
+def chat(messages, debug=False, stop=None):
+    """把 messages 原样发给模型，返回完整的响应对象。
+
+    stop（Day 2 新增）：一个字符串列表。模型一写出其中任何一个，就立刻停止输出。
+    """
     request = {"model": MODEL, "messages": messages}
+    if stop:
+        request["stop"] = stop
 
     if debug:
         print("=" * 20, "发出去的请求", "=" * 20)
