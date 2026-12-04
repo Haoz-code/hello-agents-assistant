@@ -19,7 +19,7 @@
 
 **模型：DeepSeek**
 - 接口兼容 OpenAI，直接用 `openai` 这个 Python SDK，把 `base_url` 指向 `https://api.deepseek.com`
-- 默认模型 `deepseek-chat`，支持 tool calling
+- 默认模型 `deepseek-flash`（便宜、快），需要更强推理时换成 `deepseek-v4-pro`
 - 模型名和地址写在 `.env` 里，换模型不用改代码
 
 **步骤**
