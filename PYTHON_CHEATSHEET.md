@@ -28,6 +28,12 @@ TOOLS["grep"]                  # 按键取值，拿到的是 grep 这个函数
 "grep" in TOOLS                # 判断某个键在不在，结果是 True / False
 ```
 
+### 复制一个 dict 再多加一个键 ✍️　Day 4
+```python
+{**chunks[i], "score": 12.3}     # retrieval.py：复制 chunks[i] 的所有键，再加一个 "score"
+```
+原来的 `chunks[i]` 不会被改动，得到的是一个新 dict。
+
 ### 下标取值 ✍️　Day 1
 `[0]` 取第 1 个，`[1]` 取第 2 个。
 
@@ -179,6 +185,37 @@ args = {"path": "chapter4/xx.md", "start_line": 136}
 read_file(**args)        # 等同于 read_file(path="chapter4/xx.md", start_line=136)
 ```
 
+### `int(x)`：把模型给的参数转成整数 ✍️　Day 4
+```python
+results = search(query, top_k=int(top_k))   # toolbox.py：模型可能传来字符串 "3"
+```
+模型给的参数**不可信**，类型也可能不对，用之前先转换。
+
+### `lambda`：一行写完的小函数 👀　Day 4
+```python
+lambda i: scores[i]          # 等同于 def f(i): return scores[i]
+```
+通常配合 `sorted` 使用，见第 5 节。
+
+### `yield`：一个一个地“吐”出结果 👀　Day 4
+```python
+def iter_doc_files():                 # retrieval.py
+    for path in ...:
+        if 不要这个文件:
+            continue                  # continue：跳过这一个，直接看下一个
+        yield path                    # 交出一个 path，下次接着往下走
+```
+用起来和返回一个 list 差不多：`for path in iter_doc_files():`。
+
+### `global`：在函数里修改函数外面的变量 👀　Day 4
+```python
+_index = None
+def get_index():
+    global _index                    # 不写这一行，下面的赋值只会改函数里的同名变量
+    if _index is None:
+        _index = ...                 # 只在第一次调用时建索引，之后直接用
+```
+
 ### 装饰器 `@` 👀　Day 3
 在函数上面加一行 `@xxx(...)`，意思是：函数定义完之后，**顺手交给 xxx 处理一下**。
 
@@ -214,6 +251,16 @@ for p in entries:
 ```
 
 `.items()` 会同时给出“键”和“值”。
+
+### 排序 `sorted` 👀　Day 4
+```python
+sorted(range(len(chunks)), key=lambda i: scores[i], reverse=True)[:top_k]
+```
+拆开读：
+- `range(len(chunks))`：所有段的下标 0, 1, 2, …
+- `key=lambda i: scores[i]`：按每个下标对应的分数来排
+- `reverse=True`：从大到小（不写就是从小到大）
+- `[:top_k]`：只要前 top_k 个
 
 ---
 
@@ -288,6 +335,9 @@ if __name__ == "__main__":
 | `pathlib` | `DOCS_ROOT / "chapter4"` | 用 `/` 拼接路径 | Day 2 |
 | `pathlib` | `path.read_text(encoding="utf-8")` | 读整个文件 | Day 2 |
 | `inspect` | `inspect.signature(func)` | 读函数有哪些参数、有没有默认值 | Day 3 |
+| `rank_bm25` | `BM25Okapi(分好词的段落列表)` | 建 BM25 索引 | Day 4 |
+| `rank_bm25` | `bm25.get_scores(分好词的问题)` | 给每一段打相关度分数，返回一个列表 | Day 4 |
+| `re` | `re.findall(规则, 文本)` | 找出所有匹配的片段，返回 list | Day 4 |
 
 ---
 

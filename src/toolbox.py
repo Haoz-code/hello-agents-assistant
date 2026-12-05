@@ -8,6 +8,7 @@
 Day 2 的 tools.py 和 agent.py 原样保留，方便对比。
 """
 import inspect
+from retrieval import search
 from pathlib import Path #是读取文件路径的模块
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -21,6 +22,8 @@ TOOL_SCHEMAS = []   # 工具说明书列表。原样作为 tools 参数发给模
 
 
 # ───────────────────────── 工具登记 ─────────────────────────
+
+
 
 def tool(description, **params):  #这个是自己写的装饰器，给函数加上说明书
     """装饰器：把一个函数登记成工具，并自动生成它的说明书。
@@ -66,6 +69,53 @@ def _inside(root, relative):
 
 # ───────────────────────── 工具 ─────────────────────────
 # 注意：工具出错时直接抛出异常就行，Agent 会把异常信息转成文字交给模型。
+
+
+# ── 我自己写的第一版（保留做对比）──────────────────────────────
+# 能用，但有三个问题：
+#   1. 返回的是 list，不是字符串。能用全靠 assistant.py 的 run_tool 里有一句 str()，
+#      模型收到的是 [{'source': ..., 'text': '...\n...'}] 这种原始格式，换行变成了 \n 两个字符
+#   2. 原文没截断，3 段就有 2000 多字，每多一个字，后面每一步都要多付一次钱
+#   3. 说明里写“搜索关键词”，但 BM25 最擅长的是用一句话去找；也没写清楚和 grep 怎么分工
+#
+# @tool("在教程文档里搜索关键词，返回最相关的 top_k 段内容。", query=("string", "要搜索的关键词"), top_k=("integer", "返回结果的数量"))
+# def search_docs(query, top_k=3):
+#     """在教程文档里搜索关键词，返回最相关的 top_k 段内容。"""
+#     return search(query, top_k=top_k)
+
+
+# ── 标准版 ─────────────────────────────────────────────────
+MAX_CHARS_PER_RESULT = 800   # 每段原文最多给模型看多少字
+
+@tool("按相关度检索教程内容，返回最相关的几段原文，每段都带出处（文件、小节标题、行号）。"
+      "适合概念性问题，比如“X 是什么”“X 和 Y 有什么区别”。要找某个词出现在哪些地方，用 grep。",
+      query=("string", "用一句自然语言描述要找的内容，例如“Reflection 和 ReAct 的区别”"),
+      top_k=("integer", "返回几段，默认 3"))
+def search_docs(query, top_k=3):
+    # 模型传来的参数不可信：top_k 可能是字符串 "3"，先转成整数
+    results = search(query, top_k=int(top_k))
+
+    # 一段都没匹配上：明确告诉模型，让它换个说法，或者改用 grep
+    if not results:
+        return f"没有找到和“{query}”相关的内容。可以换个说法再试，或者用 grep 搜关键词。"
+
+    parts = []
+    for rank, r in enumerate(results, start=1):     # rank 是排名，从 1 开始
+        text = r["text"]
+        if len(text) > MAX_CHARS_PER_RESULT:          # 太长就截断，并注明还有多少
+            text = text[:MAX_CHARS_PER_RESULT] + f"\n……（后面还有 {len(r['text']) - MAX_CHARS_PER_RESULT} 字，"
+            text += f"需要的话用 read_file 从第 {r['start']} 行开始读）"
+
+        # 出处格式和 SYSTEM_PROMPT 要求的引用格式保持一致，模型直接照抄就行
+        parts.append(
+            f"[{rank}] 来源：{r['source']}#{r['heading']}\n"
+            f"    第 {r['start']}-{r['end']} 行，相关度 {r['score']}\n"
+            f"{text}"
+        )
+
+    # 每段之间空一行，模型和人读起来都清楚
+    return "\n\n".join(parts)
+
 
 @tool("列出教程 docs 目录下某个目录的内容。目录名以 / 结尾。",
       path=("string", "相对 docs 的目录路径，例如 chapter4。不填表示根目录"))
