@@ -1,0 +1,269 @@
+# Python 语法速查表
+
+只收录**这个项目里真正用到的语法**，每条都配一个项目里的真实例子。
+不用背，用到时来查。每天遇到新语法就往里加。
+
+标记说明：
+- **✍️ 要会写**：TODO 里会让你自己写的
+- **👀 认得就行**：已经写好的代码里有，读懂即可
+
+---
+
+## 1. list 和 dict：Agent 的“记忆”就靠它们
+
+### list（列表）✍️　Day 1
+一串有顺序的东西，用 `[]` 包起来。
+
+```python
+messages = [{"role": "system", "content": SYSTEM_PROMPT}]   # main.py
+messages.append({"role": "user", "content": user_input})    # 往末尾加一个
+```
+
+### dict（字典）✍️　Day 1
+一组“键: 值”，用 `{}` 包起来。messages 里的每一条消息都是一个 dict。
+
+```python
+{"role": "user", "content": "你好"}
+TOOLS["grep"]                  # 按键取值，拿到的是 grep 这个函数
+"grep" in TOOLS                # 判断某个键在不在，结果是 True / False
+```
+
+### 下标取值 ✍️　Day 1
+`[0]` 取第 1 个，`[1]` 取第 2 个。
+
+```python
+response.choices[0].message.content   # llm.py：choices 列表里的第 1 个
+text.split("Final Answer:", 1)[1]     # agent.py：切开后取第 2 段
+```
+
+---
+
+## 2. 字符串
+
+### f-string：往字符串里塞变量 ✍️　Day 1
+字符串前面加 `f`，`{}` 里写变量名。
+
+```python
+print(f"助手：{reply}\n")                            # main.py
+f"Observation: {observation}"                        # agent.py
+f"走了 {MAX_STEPS} 步还没得出答案，停止。"
+```
+
+### 常用方法 👀
+| 写法 | 作用 | 项目里的例子 |
+|---|---|---|
+| `.strip()` | 去掉首尾的空格和换行 | `input("你：").strip()` |
+| `.split(分隔符, 1)` | 按分隔符**只切一刀**，得到一个 list | `text.split("Final Answer:", 1)` |
+| `.lower()` | 转成小写 | grep 里用来做不区分大小写的比较 |
+| `.startswith(x)` / `.endswith(x)` | 是不是以 x 开头 / 结尾 | `name.endswith(".md")` |
+| `"分隔符".join(列表)` | 把列表拼成一个字符串 | `"\n".join(results)` |
+| `.splitlines()` | 按行切成 list | `read_text(...).splitlines()` |
+
+### 切片 👀　Day 2
+取一段，`[开始:结束]`，不写开始就从头。
+
+```python
+observation[:300]        # 前 300 个字符
+line.strip()[:100]       # 去掉首尾空白后，取前 100 个字符
+```
+
+### `in`：包含判断 ✍️　Day 2
+```python
+if "Final Answer:" in text:      # agent.py：字符串里有没有这段文字
+if user_input in ("exit", "quit"):   # main.py：是不是这几个之一
+```
+
+---
+
+## 3. 条件和循环
+
+### if / else ✍️
+```python
+if match is None:          # agent.py：is None 判断“是不是空”
+    observation = "格式错误……"
+else:
+    ...
+```
+
+### 一行写完的 if（条件表达式）👀　Day 2
+`A if 条件 else B`：条件成立取 A，否则取 B。
+
+```python
+preview = observation if len(observation) <= 300 else observation[:300] + " …（省略）"
+```
+
+### for 循环 ✍️
+```python
+for step in range(1, MAX_STEPS + 1):     # 从 1 数到 MAX_STEPS
+for call in message.tool_calls:          # 逐个取出列表里的每一项
+```
+
+### enumerate：循环时顺便拿到编号 👀　Day 2
+```python
+for no, line in enumerate(lines, start=1):    # tools.py：no 是行号，从 1 开始
+```
+
+---
+
+## 4. 函数
+
+### 定义和返回 ✍️
+```python
+def chat(messages, debug=False):     # debug=False 是默认值：不传就是 False
+    ...
+    return response
+```
+
+**有默认值的参数是选填的，没有默认值的是必填的。** Day 3 的工具说明书就是靠这条规则判断 `required` 的。
+
+### 函数也是一个“东西”，可以放进 dict 👀　Day 2
+不加 `()` 是函数本身，加了 `()` 才是调用它。
+
+```python
+TOOLS = {"grep": grep}       # 放进去的是函数本身
+TOOLS["grep"]("Rust")        # 取出来，再加 () 调用
+```
+
+### 函数里套函数 👀　Day 1
+```python
+def main():
+    messages = [...]
+    def one_turn(user_input):    # main.py：内层函数能直接用外层的 messages
+        messages.append(...)
+```
+
+### `**`：字典和参数互相转换 👀　Day 3
+**定义函数时**写 `**params`：把调用时传进来的“名字=值”**收集**成一个字典。
+
+```python
+def tool(description, **params): ...
+tool("说明", path=("string", "路径"))
+# params == {"path": ("string", "路径")}
+```
+
+**调用函数时**写 `**args`：把一个字典**拆开**，当成“名字=值”传进去。
+
+```python
+args = {"path": "chapter4/xx.md", "start_line": 136}
+read_file(**args)        # 等同于 read_file(path="chapter4/xx.md", start_line=136)
+```
+
+### 装饰器 `@` 👀　Day 3
+在函数上面加一行 `@xxx(...)`，意思是：函数定义完之后，**顺手交给 xxx 处理一下**。
+
+```python
+@tool("在文档里搜索关键词", keyword=("string", "要搜的词"))
+def grep(keyword): ...
+```
+
+这里 `tool` 把 `grep` 登记进 `TOOLS`，再生成一份说明书放进 `TOOL_SCHEMAS`。
+只需要会**用**（在函数上面加一行），不用会**写**装饰器本身。
+
+---
+
+## 5. 推导式：for 循环的简写 👀　Day 2–3
+
+### 列表推导式
+```python
+names = [p.name for p in entries if p.name != "images"]
+```
+
+等价于：
+
+```python
+names = []
+for p in entries:
+    if p.name != "images":
+        names.append(p.name)
+```
+
+### 字典推导式
+```python
+{name: {"type": t, "description": d} for name, (t, d) in params.items()}
+```
+
+`.items()` 会同时给出“键”和“值”。
+
+---
+
+## 6. 出错处理
+
+### try / except：出错不崩溃 👀　Day 3
+```python
+try:
+    return str(TOOLS[name](**args))           # 先试着执行
+except Exception as e:
+    return f"工具执行出错：{e}"                  # 出错了就把错误变成文字
+```
+
+### raise：主动报错 👀　Day 3
+```python
+raise FileNotFoundError(f"文件不存在：{path}")   # toolbox.py
+```
+
+工具里遇到问题就 `raise`，外面的 `try / except` 会接住它，变成文字交给模型。
+
+---
+
+## 7. 对象：用 `.` 一层层往下取 ✍️　Day 1
+
+API 返回的是对象，用 `.字段名` 取值，遇到列表就用 `[0]`：
+
+```python
+response.choices[0].message.content      # 回复文字
+response.choices[0].message.tool_calls   # 工具调用（Day 3）
+call.function.name                       # 工具名（Day 3）
+```
+
+不知道有哪些字段？**用 `--debug` 把它原样打印出来看。**
+
+```python
+message.model_dump(exclude_none=True)    # 把对象转成 dict，并去掉值为 None 的字段
+```
+
+---
+
+## 8. 文件结构和导入 👀
+
+```python
+import json                       # 导入整个模块，用的时候写 json.loads(...)
+from llm import chat              # 只导入其中一个函数，直接写 chat(...)
+from toolbox import TOOLS, TOOL_SCHEMAS
+```
+
+```python
+if __name__ == "__main__":
+    ...
+```
+
+这段代码只在**直接运行这个文件**时执行，被别的文件 import 时不执行。
+所以 `python src/llm.py` 会测试一次调用，而 `assistant.py` 导入 llm 时不会触发它。
+
+---
+
+## 9. 项目里用到的库
+
+| 库 | 写法 | 作用 | 首次出现 |
+|---|---|---|---|
+| `os` | `os.environ["DEEPSEEK_API_KEY"]` | 读环境变量 | Day 1 |
+| `dotenv` | `load_dotenv()` | 把 `.env` 里的内容读进环境变量 | Day 1 |
+| `openai` | `client.chat.completions.create(...)` | 调用模型 | Day 1 |
+| `json` | `json.dumps(对象, ensure_ascii=False, indent=2)` | 对象 → 好看的 JSON 字符串（打印用） | Day 1 |
+| `json` | `json.loads(字符串)` | JSON 字符串 → dict | Day 3 |
+| `argparse` | `parser.add_argument("--debug", action="store_true")` | 读命令行参数 | Day 1 |
+| `re` | `re.compile(r"Action:\s*(\w+)\[(.*?)\]")` | 正则：按规则在文字里找东西 | Day 2 |
+| `re` | `match.group(1)` | 取正则里第 1 个括号匹配到的内容 | Day 2 |
+| `pathlib` | `Path(__file__).resolve().parent` | 当前文件所在的目录 | Day 2 |
+| `pathlib` | `DOCS_ROOT / "chapter4"` | 用 `/` 拼接路径 | Day 2 |
+| `pathlib` | `path.read_text(encoding="utf-8")` | 读整个文件 | Day 2 |
+| `inspect` | `inspect.signature(func)` | 读函数有哪些参数、有没有默认值 | Day 3 |
+
+---
+
+## 常见报错
+
+| 报错 | 意思 | 遇到过的情况 |
+|---|---|---|
+| `IndentationError` | 缩进对不上 | Day 1：删 `#` 时多删了一个空格 |
+| `TypeError: 'NoneType' ...` | 对 `None` 做了不能做的操作 | 忘了给变量赋值，它还是 `None` |
+| `KeyError` | dict 里没有这个键 | 用 `TOOLS[名字]` 取一个不存在的工具 |

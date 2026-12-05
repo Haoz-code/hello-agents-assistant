@@ -5,6 +5,7 @@
 - 模型：DeepSeek（OpenAI 兼容接口）
 - 计划与进度：[PLAN.md](PLAN.md)
 - 学习笔记：[NOTES.md](NOTES.md)
+- Python 语法速查：[PYTHON_CHEATSHEET.md](PYTHON_CHEATSHEET.md)
 
 ## 运行
 
