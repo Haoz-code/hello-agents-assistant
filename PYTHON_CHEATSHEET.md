@@ -85,6 +85,37 @@ else:
     ...
 ```
 
+### if / else 二选一 ✍️　Day 3
+两种情况**只走一种**，之后的代码两种情况共用。
+
+```python
+if step == MAX_STEPS:                         # assistant.py：最后一步
+    messages.append({"role": "user", "content": "请直接给出最终答案……"})
+    response = chat(messages, debug=debug)                       # 不带 tools
+else:
+    response = chat(messages, debug=debug, tools=TOOL_SCHEMAS)   # 带 tools
+message = response.choices[0].message         # if/else 外面：两种情况都会执行
+```
+
+⚠️ **踩过的坑**：只写 `if`、不写 `else` 时，`if` 里的代码执行完，程序会**继续往下走**。
+Day 3 第一版就是这样：`if` 里调了一次 chat，下面原来那行又调了一次，前一次的结果被覆盖了。
+
+⚠️ `==` 是**判断相等**，`=` 是**赋值**。`if step == MAX_STEPS:` 必须是两个等号。
+
+### `not x`：判断“有没有东西”✍️　Day 3
+`None`、`[]`、`""`、`0` 都算“没有”，`not` 一下就是 True。
+
+```python
+if not message.tool_calls:      # None 和 [] 都算“没有工具调用”
+```
+
+比 `if message.tool_calls is None:` 更稳妥：有的 API 不调用工具时返回的是 `[]`，而不是 `None`。
+
+### `x or 默认值`：x 为空时用默认值 👀　Day 3
+```python
+return message.content or "（模型没有给出文字回答）"    # content 是 None 或 "" 时，返回后面那段
+```
+
 ### 一行写完的 if（条件表达式）👀　Day 2
 `A if 条件 else B`：条件成立取 A，否则取 B。
 
@@ -266,4 +297,6 @@ if __name__ == "__main__":
 |---|---|---|
 | `IndentationError` | 缩进对不上 | Day 1：删 `#` 时多删了一个空格 |
 | `TypeError: 'NoneType' ...` | 对 `None` 做了不能做的操作 | 忘了给变量赋值，它还是 `None` |
-| `KeyError` | dict 里没有这个键 | 用 `TOOLS[名字]` 取一个不存在的工具 |
+| `KeyError` | dict 里没有这个键 | Day 3：副本找不到 `.env`，`os.environ["DEEPSEEK_API_KEY"]` 取不到 |
+| `AttributeError: 'NoneType' object has no attribute 'strip'` | 对 `None` 调用了方法 | `message.content` 是 `None` 时直接 `.strip()` |
+| `BadRequestError: 400` | API 不接受这个请求，问题出在你发的内容 | Day 3：`role: "tool"` 前面没有带 `tool_calls` 的消息 |

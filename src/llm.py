@@ -18,14 +18,17 @@ client = OpenAI(
 MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
 
 
-def chat(messages, debug=False, stop=None):
+def chat(messages, debug=False, stop=None, tools=None):
     """把 messages 原样发给模型，返回完整的响应对象。
 
     stop（Day 2 新增）：一个字符串列表。模型一写出其中任何一个，就立刻停止输出。
+    tools（Day 3 新增）：工具说明书（JSON schema 列表）。传了它，模型就能返回结构化的 tool_calls。
     """
     request = {"model": MODEL, "messages": messages}
     if stop:
         request["stop"] = stop
+    if tools:
+        request["tools"] = tools
 
     if debug:
         print("=" * 20, "发出去的请求", "=" * 20)
