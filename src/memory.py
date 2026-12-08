@@ -17,7 +17,7 @@ from llm import chat
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MEMORY_FILE = PROJECT_ROOT / "memory.json"
 
-KEEP_TOOL_RESULTS = 3          # 只保留最近几条工具结果的原文
+KEEP_TOOL_RESULTS = 6          # 只保留最近几条工具结果的原文。原来是 3：模型一步常调两个工具，3 条只够一两步，会反复重读（见 NOTES Day 5）
 COMPRESS_AT_TOKENS = 8000      # 上一次请求的输入超过多少 tokens，就压缩历史
 KEEP_RECENT_TURNS = 2          # 压缩时，最近几轮对话保留原样
 
@@ -26,6 +26,27 @@ SUMMARY_MARK = "\n\n【之前对话的摘要】\n"
 
 
 # ───────────────────── 短期记忆 1：清理旧的工具结果 ─────────────────────
+
+def _call_descriptions(messages):
+    """建一张表：tool_call_id → "工具名(参数)"。
+
+    tool 消息里只有 tool_call_id，工具名和参数在它前面那条 assistant 消息的 tool_calls 里。
+    每个 call 长这样（就是 model_dump 之后的 dict）：
+        {"id": "call_abc", "type": "function",
+         "function": {"name": "read_file", "arguments": "{\"path\": \"...\", \"start_line\": 583}"}}
+    """
+    descriptions = {}
+    # TODO 5：遍历 messages，找出 role 是 "assistant" 的消息，
+    #         再遍历它的 tool_calls，把 call["id"] 作为键、f"{工具名}({参数})" 作为值放进 descriptions。
+    # 提示：① 有的 assistant 消息没有 tool_calls（最终答案），用 m.get("tool_calls", []) 取，取不到就是空列表
+    #       ② 工具名是 call["function"]["name"]，参数是 call["function"]["arguments"]
+    #       ③ _to_transcript 函数里有几乎一样的写法，可以参考。一共 4 行。
+    for m in messages:
+        if m["role"] == "assistant":
+            for call in m.get("tool_calls", []):
+                descriptions[call["id"]] = f"{call['function']['name']}({call['function']['arguments']})"
+    return descriptions
+
 
 def clear_old_tool_results(messages, keep_last=KEEP_TOOL_RESULTS):
     """只保留最近 keep_last 条工具结果的原文，更早的换成 PLACEHOLDER。
@@ -43,6 +64,8 @@ def clear_old_tool_results(messages, keep_last=KEEP_TOOL_RESULTS):
 
     old_indexes = tool_indexes[:-keep_last] if keep_last > 0 else tool_indexes
 
+    descriptions = _call_descriptions(messages)   # Day 5 改进：占位说明里写上原来是哪次调用
+
     saved = 0 # 记录省掉了多少字
     for i in old_indexes:
         content = messages[i]["content"]
@@ -53,7 +76,11 @@ def clear_old_tool_results(messages, keep_last=KEEP_TOOL_RESULTS):
         #       ② 把 messages[i]["content"] 改成 f"{PLACEHOLDER}（原文 {len(content)} 字）"
         #       一共 2 行。
         saved += len(content)
-        messages[i]["content"] = f"{PLACEHOLDER}（原文 {len(content)} 字）"
+        # 第一版：f"{PLACEHOLDER}（原文 {len(content)} 字）"
+        # 改成写上工具名和参数，本想减少重读。实测（KEEP=3，各跑 6 次）：重读反而从 10 次变成 21 次。
+        # 模型重读不是因为不知道读过，而是原文没了；真正有效的是 KEEP 从 3 调到 6。这里保留新版，调试时更好读
+        call = descriptions.get(messages[i]["tool_call_id"], "未知调用")[:120]   # 参数可能很长（比如 write_note 的 content），截断
+        messages[i]["content"] = f"{PLACEHOLDER}（这是 {call} 的结果，原文 {len(content)} 字）"
     return saved
 
 
@@ -117,7 +144,7 @@ def compress_history(messages, keep_recent_turns=KEEP_RECENT_TURNS):
 
 # ───────────────────── 长期记忆：memory.json ─────────────────────
 
-def load_memory():
+def load_memory(): #
     """读取长期记忆，返回一个 dict。文件不存在就返回空 dict。"""
     if not MEMORY_FILE.exists():
         return {}

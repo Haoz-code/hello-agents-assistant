@@ -168,6 +168,15 @@ def chat(messages, debug=False):     # debug=False 是默认值：不传就是 F
 
 **有默认值的参数是选填的，没有默认值的是必填的。** Day 3 的工具说明书就是靠这条规则判断 `required` 的。
 
+⚠️ **默认值在 `def` 那一行执行时就定下来了**　Day 5
+```python
+KEEP_TOOL_RESULTS = 3
+def clear_old_tool_results(messages, keep_last=KEEP_TOOL_RESULTS):   # 这一刻 keep_last 的默认值就是 3
+    ...
+memory.KEEP_TOOL_RESULTS = 6               # 之后再改这个变量，函数的默认值还是 3
+clear_old_tool_results(messages, keep_last=6)   # 想用 6，要么调用时传进去，要么直接改文件里的常量
+```
+
 ### 函数也是一个“东西”，可以放进 dict 👀　Day 2
 不加 `()` 是函数本身，加了 `()` 才是调用它。
 
