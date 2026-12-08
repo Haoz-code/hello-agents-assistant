@@ -34,6 +34,20 @@ TOOLS["grep"]                  # 按键取值，拿到的是 grep 这个函数
 ```
 原来的 `chunks[i]` 不会被改动，得到的是一个新 dict。
 
+### `.get(键)`：取值，没有也不报错 👀　Day 5
+```python
+old = memory.get(key)      # toolbox.py remember：有这个键就取出值，没有就返回 None
+memory[key] = value        # 有就覆盖，没有就新加
+```
+直接写 `memory[key]` 去取一个不存在的键，会报 `KeyError`。
+
+### `列表[:] = 新列表`：原地替换整个列表 👀　Day 5
+```python
+messages[:] = compress_history(messages)   # assistant.py
+```
+- `messages = 新列表`：只是让**函数里**的 messages 这个名字指向新列表，外面传进来的那个列表没变
+- `messages[:] = 新列表`：把**原来那个列表**的内容整个换掉，外面拿着它的人也能看到变化
+
 ### 下标取值 ✍️　Day 1
 `[0]` 取第 1 个，`[1]` 取第 2 个。
 
@@ -64,6 +78,7 @@ f"走了 {MAX_STEPS} 步还没得出答案，停止。"
 | `.startswith(x)` / `.endswith(x)` | 是不是以 x 开头 / 结尾 | `name.endswith(".md")` |
 | `"分隔符".join(列表)` | 把列表拼成一个字符串 | `"\n".join(results)` |
 | `.splitlines()` | 按行切成 list | `read_text(...).splitlines()` |
+| `.partition(分隔符)` | 在第一个分隔符处切开，**总是**返回 3 个：前面、分隔符、后面。找不到分隔符时后两个是 `""` | `base, _, old_summary = content.partition(SUMMARY_MARK)`（Day 5） |
 
 ### 切片 👀　Day 2
 取一段，`[开始:结束]`，不写开始就从头。
@@ -160,6 +175,14 @@ def chat(messages, debug=False):     # debug=False 是默认值：不传就是 F
 TOOLS = {"grep": grep}       # 放进去的是函数本身
 TOOLS["grep"]("Rust")        # 取出来，再加 () 调用
 ```
+
+### ⚠️ 函数名不要和导入的名字重复　Day 5
+```python
+from memory import load_memory
+def load_memory():          # 这个新定义把上面导入的 load_memory 覆盖了
+    return load_memory()    # 调用的是自己 → 自己调自己，停不下来 → RecursionError
+```
+Python 里一个名字同一时间只指向一个东西，**后定义的覆盖先定义的**。工具换个名字就好，比如 `remember`。
 
 ### 函数里套函数 👀　Day 1
 ```python
@@ -338,6 +361,9 @@ if __name__ == "__main__":
 | `rank_bm25` | `BM25Okapi(分好词的段落列表)` | 建 BM25 索引 | Day 4 |
 | `rank_bm25` | `bm25.get_scores(分好词的问题)` | 给每一段打相关度分数，返回一个列表 | Day 4 |
 | `re` | `re.findall(规则, 文本)` | 找出所有匹配的片段，返回 list | Day 4 |
+| `json` | `json.loads(path.read_text(encoding="utf-8"))` ✍️ | 读 JSON 文件 → dict | Day 5 |
+| `json` | `path.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")` ✍️ | dict → 写进 JSON 文件。`ensure_ascii=False` 中文原样保存，`indent=2` 分行好读 | Day 5 |
+| `pathlib` | `path.exists()` | 文件在不在，True / False | Day 5 |
 
 ---
 
@@ -350,3 +376,5 @@ if __name__ == "__main__":
 | `KeyError` | dict 里没有这个键 | Day 3：副本找不到 `.env`，`os.environ["DEEPSEEK_API_KEY"]` 取不到 |
 | `AttributeError: 'NoneType' object has no attribute 'strip'` | 对 `None` 调用了方法 | `message.content` 是 `None` 时直接 `.strip()` |
 | `BadRequestError: 400` | API 不接受这个请求，问题出在你发的内容 | Day 3：`role: "tool"` 前面没有带 `tool_calls` 的消息 |
+| `SyntaxError: invalid syntax`（常常提示 `Perhaps you forgot a comma?`） | 语法写错了，程序一行都没运行 | Day 5：`@tool(...)` 里字符串和下一个参数之间少了逗号 |
+| `RecursionError: maximum recursion depth exceeded` | 函数自己调自己，停不下来 | Day 5：工具函数和导入的函数同名，调用的其实是自己 |

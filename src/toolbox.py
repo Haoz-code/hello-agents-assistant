@@ -10,7 +10,9 @@ Day 2 的 tools.py 和 agent.py 原样保留，方便对比。
 import inspect
 from retrieval import search
 from pathlib import Path #是读取文件路径的模块
+from llm import chat
 
+from memory import load_memory,save_memory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DOCS_ROOT = (PROJECT_ROOT / "data" / "hello-agents" / "docs").resolve()
 NOTES_DIR = (PROJECT_ROOT / "notes").resolve()
@@ -22,7 +24,6 @@ TOOL_SCHEMAS = []   # 工具说明书列表。原样作为 tools 参数发给模
 
 
 # ───────────────────────── 工具登记 ─────────────────────────
-
 
 
 def tool(description, **params):  #这个是自己写的装饰器，给函数加上说明书
@@ -176,6 +177,50 @@ def write_note(filename, content):
     target = _inside(NOTES_DIR, name)
     target.write_text(content, encoding="utf-8")
     return f"已保存到 notes/{name}，共 {len(content)} 字"
+
+# ── 我自己写的第一版（保留做对比）──────────────────────────────
+# 有四个问题：
+#   1. 语法错误：第二个 @tool 里，字符串和 memory= 参数之间少了一个逗号
+#   2. 函数名和导入的名字重复：def load_memory() 覆盖了 from memory import 进来的 load_memory，
+#      函数里的 return load_memory() 调用的是它自己 → 无限递归，报 RecursionError。save_memory 同理
+#   3. save_memory(整个 dict) 交给模型很危险：模型只传 {"学习进度": "..."}，其他记忆就全被覆盖了
+#   4. 提示词里没告诉模型什么时候该记
+# 方向上的亮点：把“读取记忆”做成工具，就是按需查询的 recall 方案（思考题 3）
+#
+# @tool("读取长期记忆，返回一个 dict。文件不存在就返回空 dict。")
+# def load_memory():
+#     """读取长期记忆，返回一个 dict。文件不存在就返回空 dict。"""
+#     return load_memory()
+#
+# @tool("把长期记忆（一个 dict）写回 memory.json。"
+#       "如果文件不存在就新建。"
+#       memory=("object", "要保存的长期记忆，必须是一个 dict"))
+# def save_memory(memory):
+#     """把长期记忆（一个 dict）写回 memory.json。"""
+#     save_memory(memory)
+
+
+# ── 标准版 ─────────────────────────────────────────────────
+@tool("把关于用户的一条重要信息记进长期记忆，程序退出后下次启动还记得。同一个 key 再记一次会覆盖旧值。"
+      "该记的：学习进度、学习偏好、还没掌握或理解有误的概念。"
+      "不该记的：一次性的问题、教程里本来就能查到的内容。",
+      key=("string", "这条记忆的名字，简短固定，例如“学习进度”“薄弱概念”“偏好”"),
+      value=("string", "要记住的内容，一两句话"))
+def remember(key, value):
+    # 工具名叫 remember，和导入的 load_memory / save_memory 不重名，不会覆盖它们
+    key, value = str(key).strip(), str(value).strip()   # 模型给的参数不可信，先转成干净的字符串
+    if not key or not value:
+        raise ValueError("key 和 value 都不能为空")
+
+    memory = load_memory()        # ① 读出全部记忆（代码负责读写整个文件）
+    old = memory.get(key)         #    .get：有这个键就取出值，没有就返回 None，不会报错
+    memory[key] = value           # ② 只改这一条，其他记忆不受影响
+    save_memory(memory)           # ③ 写回去
+
+    if old:
+        return f"已更新记忆：{key}（原来是“{old}”，现在是“{value}”）"
+    return f"已记住：{key} = {value}"
+
 
 
 if __name__ == "__main__":
