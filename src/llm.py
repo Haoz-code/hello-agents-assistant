@@ -43,6 +43,21 @@ def chat(messages, debug=False, stop=None, tools=None):
     return response
 
 
+def chat_json(messages, retries=1):
+    """Day 6：要求模型只输出 JSON，并转成 dict 返回。
+
+    模型有时会在 JSON 外面包一层 ```json ... ```，或者前后多说几句话，
+    所以只取第一个 { 到最后一个 } 之间的部分。解析失败就再问一次，还不行就报错。
+    """
+    for _ in range(retries + 1):
+        text = chat(messages).choices[0].message.content or ""
+        try:
+            return json.loads(text[text.index("{"):text.rindex("}") + 1])
+        except ValueError:      # 没找到大括号，或者 JSON 格式不对（JSONDecodeError 也是一种 ValueError）
+            print(f"（模型输出的不是合法 JSON：{text[:80]!r}）")
+    raise ValueError("模型没有输出合法的 JSON")
+
+
 if __name__ == "__main__":
     resp = chat([{"role": "user", "content": "用一句话介绍你自己"}], debug=True)
     print("=" * 20, "模型回复的文字", "=" * 20)

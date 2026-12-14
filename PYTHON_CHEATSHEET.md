@@ -80,6 +80,24 @@ f"走了 {MAX_STEPS} 步还没得出答案，停止。"
 | `.splitlines()` | 按行切成 list | `read_text(...).splitlines()` |
 | `.partition(分隔符)` | 在第一个分隔符处切开，**总是**返回 3 个：前面、分隔符、后面。找不到分隔符时后两个是 `""` | `base, _, old_summary = content.partition(SUMMARY_MARK)`（Day 5） |
 
+### `.format()`：往提前写好的模板里填内容 👀　Day 6
+```python
+STEP_PROMPT = """【总任务】
+{task}
+只做第 {i} 步：{step}"""
+prompt = STEP_PROMPT.format(task=task, i=i, step=step)   # planner.py
+```
+和 f-string 的区别：f-string 在**写下的那一刻**就填好了；`.format()` 先把模板存起来，**用的时候**再填。
+模板要放在函数外面反复用（每一步填不同的内容），就用 `.format()`。
+
+### 三引号 `"""`：可以跨好几行的字符串 👀　Day 6
+```python
+PLAN_PROMPT = """第一行
+第二行"""
+```
+⚠️ **一定要成对**。只写了开头的 `"""`，后面所有代码都会被当成字符串，直到下一个 `"""`。
+报错位置在后面，真正写错的地方在前面（Day 6：第 136 行少了结尾，报错在第 172 行）。
+
 ### 切片 👀　Day 2
 取一段，`[开始:结束]`，不写开始就从头。
 
@@ -192,6 +210,9 @@ def load_memory():          # 这个新定义把上面导入的 load_memory 覆�
     return load_memory()    # 调用的是自己 → 自己调自己，停不下来 → RecursionError
 ```
 Python 里一个名字同一时间只指向一个东西，**后定义的覆盖先定义的**。工具换个名字就好，比如 `remember`。
+
+Python 自带的函数也一样：`for round in range(...)` 会盖掉自带的 `round()`（四舍五入），`list`、`str`、`max` 同理。
+没用到的时候不会出错，但用到时会报 `TypeError: 'int' object is not callable`。改成 `round_no` 这种名字更安全。
 
 ### 函数里套函数 👀　Day 1
 ```python
@@ -313,6 +334,10 @@ raise FileNotFoundError(f"文件不存在：{path}")   # toolbox.py
 
 工具里遇到问题就 `raise`，外面的 `try / except` 会接住它，变成文字交给模型。
 
+```python
+raise NotImplementedError("TODO 1 还没写")      # Day 6：占位，表示“这里还没实现”，跑到这里就停下
+```
+
 ---
 
 ## 7. 对象：用 `.` 一层层往下取 ✍️　Day 1
@@ -361,6 +386,7 @@ if __name__ == "__main__":
 | `json` | `json.dumps(对象, ensure_ascii=False, indent=2)` | 对象 → 好看的 JSON 字符串（打印用） | Day 1 |
 | `json` | `json.loads(字符串)` | JSON 字符串 → dict | Day 3 |
 | `argparse` | `parser.add_argument("--debug", action="store_true")` | 读命令行参数 | Day 1 |
+| `argparse` | `mode = parser.add_mutually_exclusive_group()` | 一组开关只能选一个，比如 `--plan` 和 `--reflect` | Day 6 |
 | `re` | `re.compile(r"Action:\s*(\w+)\[(.*?)\]")` | 正则：按规则在文字里找东西 | Day 2 |
 | `re` | `match.group(1)` | 取正则里第 1 个括号匹配到的内容 | Day 2 |
 | `pathlib` | `Path(__file__).resolve().parent` | 当前文件所在的目录 | Day 2 |
@@ -387,3 +413,5 @@ if __name__ == "__main__":
 | `BadRequestError: 400` | API 不接受这个请求，问题出在你发的内容 | Day 3：`role: "tool"` 前面没有带 `tool_calls` 的消息 |
 | `SyntaxError: invalid syntax`（常常提示 `Perhaps you forgot a comma?`） | 语法写错了，程序一行都没运行 | Day 5：`@tool(...)` 里字符串和下一个参数之间少了逗号 |
 | `RecursionError: maximum recursion depth exceeded` | 函数自己调自己，停不下来 | Day 5：工具函数和导入的函数同名，调用的其实是自己 |
+| `SyntaxError: invalid character '：'` | 中文标点出现在了代码里 | Day 6：`"""` 没写结尾，后面的中文全被当成代码读 |
+| `NotImplementedError` | 这里还没实现 | Day 6：TODO 没写完，或者写完了忘记删 `raise` 那一行 |
