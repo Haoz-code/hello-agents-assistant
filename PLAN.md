@@ -31,7 +31,7 @@
   以后每次开新终端，先运行 `source ~/.venvs/hello-agents/bin/activate`
 - [ ] 复制 `.env.example` 为 `.env`，填入 DeepSeek API key（`.env` 已加入 `.gitignore`，不会上传到 GitHub）
 - [x] 把 hello-agents 仓库克隆到 `data/hello-agents/`，当作知识库（这个目录不提交）
-- [x] GitHub 同步：私有仓库 https://github.com/Haoz-code/hello-agents-assistant ，每完成一天提交一次 `Day N: …`
+- [x] GitHub 同步：仓库（2026-12-15 起公开） https://github.com/Haoz-code/hello-agents-assistant ，每完成一天提交一次 `Day N: …`
 - [ ] 建好下面的目录结构
 
 ```
