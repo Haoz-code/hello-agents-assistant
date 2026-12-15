@@ -16,3 +16,6 @@ memory.json
 
 # 评测每道题的过程记录：很长，随时能重新生成，只提交 results.json
 evals/runs/**/*.log
+
+# 放在这里方便阅读的其他项目，不属于本仓库
+quarry-rag*
