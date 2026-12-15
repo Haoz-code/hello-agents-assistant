@@ -179,3 +179,7 @@ python src/eval.py                                                          # �
 - [Datawhale Hello-Agents](https://github.com/datawhalechina/hello-agents)：这个项目学的、查的都是这本教程
 - [DeepSeek](https://www.deepseek.com/)：提供模型
 - [Claude Code](https://claude.com/claude-code)：这一周的老师
+
+## 许可证
+
+本仓库的代码和笔记以 [MIT 许可证](LICENSE) 开源。用作知识库的教程内容版权归 [Datawhale Hello-Agents](https://github.com/datawhalechina/hello-agents) 所有，本仓库不包含教程原文。
