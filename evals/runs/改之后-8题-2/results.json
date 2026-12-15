@@ -1,0 +1,20 @@
+{
+ "summary": {
+  "答对率": 1.0,
+  "引用正确率": 1.0,
+  "平均步数": 4.0,
+  "平均 tokens": 15807.0
+ },
+ "results": [
+  {
+   "id": 8,
+   "question": "LangGraph 的三个基本构成要素是什么？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 4,
+   "tokens": 15807,
+   "seconds": 12,
+   "answer": "# LangGraph 的三个基本构成要素\n\n教程对 LangGraph 的定位是：把智能体执行流程建模为**状态机**，再用**有向图**来表示。节点代表计算步骤（如调用 LLM、执行工具），边定义节点间的跳转逻辑。这种设计天然支持循环，因此做迭代、反思、自我修正的流程很直观 [来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n三个要素分别是：\n\n## 1️⃣ 全局状态（State）\n整个图的执行都围绕一个**共享的状态对象**进行。它通常被定义为一个 Python 的 `TypedDict`，可以包含任何需要追踪的信息（对话历史、中间结果、迭代次数等），所有节点都能读写这个中心状态 [来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n```python\nclass AgentState(TypedDict):\n    messages: List[str]      # 对话历史\n    current_task: str        # 当前任务\n    final_answer: str        # 最终答案\n```\n\n在 6.5.2 的实战案例里，作者又强调了一遍：状态是“在图的每个节点之间传递的共享数据结构”，充当工作流的**持久化上下文** [来源：chapter6/第六章 框架开发实践.md#6.5.2 三步问答助手]。\n\n## 2️⃣ 节点（Nodes）\n每个节点都是一个 **接收当前状态作为输入、返回更新后状态作为输出** 的 Python 函数，是执行具体工作的单元 [来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n```python\ndef planner_node(state: AgentState) -> AgentState:\n    state[\"messages\"].append(plan)\n    return state\n```\n\n## 3️⃣ 边（Edges）\n边连接节点、定义工作流方向，有两种：\n- **常规边**：一个节点的输出总是流向固定的下一个节点；\n- **条件边（Conditional Edges）**：通过一个函数判断当前状态，**动态决定**下一步跳转到哪个节点；这正是实现循环和复杂分支的关键 [来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n```python\ndef should_continue(state: AgentState) -> str:\n    if len(state[\"messages\"]) < 3:\n        return \"continue_to_planner\"   # 键名要和条件边的路由映射匹配\n    else:\n        state[\"final_answer\"] = state[\"messages\"][-1]\n        return \"end_workflow\"\n```\n\n## 三要素怎么组装起来\n定义好状态、节点和边之后，就可以像搭积木一样组装成可执行的工作流 [来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]：\n\n```python\nworkflow = StateGraph(AgentState)              # 绑定状态结构\nworkflow.add_node(\"planner\", planner_node)\nworkflow.add_node(\"executor\", executor_node)\nworkflow.set_entry_point(\"planner\")            # 入口点\nworkflow.add_edge(\"planner\", \"executor\")       # 常规边\nworkflow.add_conditional_edges(\"executor\", should_continue,\n    {\"continue_to_planner\": \"planner\", \"end_workflow\": END})  # 条件边\napp = workflow.compile()                       # 编译成可执行应用\n```\n\n> 💡 一个和你的薄弱概念有关的点：条件边把 `executor` 路由回 `planner`，就形成了一个**循环**——这正是 LangGraph 适合写“执行→反思→优化”这类 Reflection 工作流的底层原因（对比第四章 ReAct 靠外部 Observation 纠错，Reflection 是同一份产出反复过审）[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n这一节后面还有一个完整的 6.5.2「三步问答助手」实战（定义状态 → 创建节点 → 构建图 → 运行应用），如果你准备按第六章动手练，可以从那里挑一段来回对照。需要我把这三个要素整理成一份笔记存到 notes/ 吗？"
+  }
+ ]
+}

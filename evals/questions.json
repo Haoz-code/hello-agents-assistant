@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "kind": "search_docs：问概念",
+    "question": "ReAct 有哪些固有的局限性？",
+    "keywords": ["依赖|LLM", "效率|多次调用", "提示词|prompt", "局部最优"],
+    "source": "chapter4/第四章 智能体经典范式构建.md"
+  },
+  {
+    "id": 2,
+    "kind": "search_docs：问概念",
+    "question": "Plan-and-Solve 把流程分成哪两个阶段？",
+    "keywords": ["规划|计划|planning", "执行|solving"],
+    "source": "chapter4/第四章 智能体经典范式构建.md"
+  },
+  {
+    "id": 3,
+    "kind": "search_docs：问区别",
+    "question": "Workflow 和 Agent 的核心区别是什么？",
+    "keywords": ["预先定义|预定义|预设|按部就班|固定|写死", "自主"],
+    "source": "chapter1/第一章 初识智能体.md"
+  },
+  {
+    "id": 4,
+    "kind": "search_docs：问概念（要列全）",
+    "question": "第八章的记忆系统有哪四种记忆类型？",
+    "keywords": ["工作记忆|workingmemory", "情景记忆|episodicmemory", "语义记忆|semanticmemory", "感知记忆|perceptualmemory"],
+    "source": "chapter8/第八章 记忆与检索.md"
+  },
+  {
+    "id": 5,
+    "kind": "grep：问在哪里",
+    "question": "教程里哪一章讲了 MCP 协议？",
+    "keywords": ["第十章|第 10 章|chapter10|智能体通信协议"],
+    "source": "chapter10/第十章 智能体通信协议.md"
+  },
+  {
+    "id": 6,
+    "kind": "问细节：人名和年份",
+    "question": "ELIZA 是谁在哪一年发布的？",
+    "keywords": ["魏泽鲍姆|weizenbaum", "1966"],
+    "source": "chapter2/第二章 智能体发展史.md"
+  },
+  {
+    "id": 7,
+    "kind": "问细节：缩写",
+    "question": "第九章 ContextBuilder 的 GSSC 流水线，四个字母分别代表哪四个阶段？",
+    "keywords": ["gather|获取|汇集", "select|选择", "structure|结构化", "compress|压缩"],
+    "source": "chapter9/第九章 上下文工程.md"
+  },
+  {
+    "id": 8,
+    "kind": "search_docs：问概念",
+    "question": "LangGraph 的三个基本构成要素是什么？",
+    "keywords": ["状态|state", "节点|node", "边|edge"],
+    "source": "chapter6/第六章 框架开发实践.md"
+  },
+  {
+    "id": 9,
+    "kind": "跨章节",
+    "question": "第四章手写的 Plan-and-Solve，在第七章的 HelloAgents 框架里实现成了哪个类？",
+    "keywords": ["planandsolveagent"],
+    "source": "chapter7/第七章 构建你的Agent框架.md"
+  },
+  {
+    "id": 10,
+    "kind": "教程里没有",
+    "question": "教程里有没有讲怎么用 Kubernetes 部署智能体？",
+    "keywords": ["没有|未|找不到|不包含"],
+    "source": ""
+  }
+]

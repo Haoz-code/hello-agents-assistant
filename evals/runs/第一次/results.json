@@ -1,0 +1,110 @@
+{
+ "summary": {
+  "答对率": 0.9,
+  "引用正确率": 0.6,
+  "平均步数": 4.9,
+  "平均 tokens": 18187.4
+ },
+ "results": [
+  {
+   "id": 1,
+   "question": "ReAct 有哪些固有的局限性？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 5,
+   "tokens": 26924,
+   "seconds": 20,
+   "answer": "## ReAct 的四大固有局限性\n\n教程在 4.2.4 小节（在总结 ReAct 的三大特点 高可解释性、动态规划与纠错、工具协同 之后）明确列出了四条固有局限性：\n\n**1. 对 LLM 自身能力的强依赖**\nReAct 流程能否成功，高度依赖底层 LLM 的综合能力。如果模型的逻辑推理、指令遵循或格式化输出能力不足，它很容易在 `Thought` 环节做错规划，或者在 `Action` 环节生成不符合格式的指令，导致整个流程中断。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n**2. 执行效率问题**\n由于 ReAct 是循序渐进的，完成一个任务通常需要多次调用 LLM，而每次调用都伴随网络延迟和计算成本。步骤一多，这种串行的“思考-行动”循环就会累积出较高的总耗时和费用。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n**3. 提示词的脆弱性**\n整个机制依赖一个精心设计的提示词模板才能稳定运行。模板里任何微小改动、甚至用词差异，都可能影响 LLM 的行为；而且并非所有模型都能持续稳定地遵循预设格式，这增加了实际应用中的不确定性。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n**4. 可能陷入局部最优**\n步进式决策意味着智能体缺少全局的、长远的规划。它可能被眼前的 `Observation` 吸引，选择一条看似正确、长远却非最优的路径，甚至陷入“原地打转”的循环。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n---\n\n## 顺带把它和你正在补的 Reflection 联系起来\n\n以下是我的讲解，不是教程原文：\n\n- 局限 1 和局限 3 是**输入-输出格式层面**的问题，教程在同一个 4.2.4 里给出的应对方式是调试技巧：打印完整提示词、打印 LLM 原始输出、加一两个 Thought-Action-Observation 的 few-shot 案例、换更强的模型或把 `temperature` 调成 0。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n- 局限 4（局部最优、原地打转）是**范式结构层面**的问题。ReAct 的纠错来源只有外部 `Observation`，它没有“回头审视自己已经产出的结果”这一步——这正是我们上次讲过的界线：**ReAct 靠 Observation 改下一步动作，Reflection 是事后自我评审、改已产出结果**（执行 → 反思 → 优化，并且必须靠 Memory 存下轨迹）。\n- 另外提醒：局限 2（多次调用、成本高）在 Reflection 里同样存在，甚至更贵——因为反思本身又是一次 LLM 调用。所以不要以为换上 Reflection 就解决了 ReAct 的所有毛病，它主要补的是“自我评审”这一环。\n\n要不要现在按之前说好的，一起走读 4.4.3 的 `ReflectionAgent` 代码？看完那段实现，上面第 4 条局限和 Reflection 的对应关系会更直观。"
+  },
+  {
+   "id": 2,
+   "question": "Plan-and-Solve 把流程分成哪两个阶段？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 3,
+   "tokens": 10255,
+   "seconds": 12,
+   "answer": "Plan-and-Solve 把流程明确解耦成**两个阶段：先规划（Plan），后执行（Solve）**。[来源：chapter4/第四章 智能体经典范式构建.md#4.3 Plan-and-Solve]\n\n## 两个阶段\n\n**1. 规划阶段（Planning Phase）**\n智能体先接收用户的完整问题。它做的第一件事是**分解问题，并制定出一个清晰、分步骤的行动计划**。它不会直接答题，也不会调用工具。这个计划本身就是一次大语言模型调用的产物。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n形式化表达：规划模型 π_plan 根据原始问题 q，生成包含 n 个步骤的计划 P = (p₁, p₂, …, pₙ)，即 `P = π_plan(q)`。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n**2. 执行阶段（Solving Phase）**\n拿到完整计划后，智能体**严格按照计划中的步骤逐一执行**。每一步都可能是一次独立的 LLM 调用，也可能是对上一步结果的加工处理；这样一直执行到计划中的全部步骤都完成，最终得出答案。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n形式化表达：执行模型 π_solve 对第 i 步的解 sᵢ 同时依赖原始问题 q、完整计划 P 以及之前所有步骤的结果 (s₁,…,s_{i-1})，即 `sᵢ = π_solve(q, P, (s₁,…,s_{i-1}))`；最终答案就是最后一步的结果 sₙ。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n## 两个阶段的动机和类比\n\n- **提出动机**：Plan-and-Solve Prompting 由 Lei Wang 在 2023 年提出，核心动机是解决思维链在处理多步骤复杂问题时容易“偏离轨道”的问题。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n- **与 ReAct 的差别**：ReAct 把思考和行动融合在每一步；Plan-and-Solve 则先把规划和执行解耦。教程里的类比是：ReAct 像侦探，根据现场的 Observation 一步步推理，并随时调整调查方向；Plan-and-Solve 像建筑师，动工前必须先画出完整蓝图（Plan），然后按蓝图施工（Solve）。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n- **好处**：这种“先谋后动”的策略使智能体在处理需要长远规划的复杂任务时，能保持更高的目标一致性，并避免在中间步骤中迷失方向。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n## 适合的任务形态\n\n教程举的例子包括：多步数学应用题（先列计算步骤再逐一求解）、需要整合多个信息源的报告撰写（先规划报告结构再逐一填充）、代码生成任务（先构思函数、类和模块的结构再逐一实现）。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n---\n\n你的 Reflection 薄弱点正好可以借这个对比再过一遍：Plan-and-Solve 是**事前**把任务切成计划再照着执行，两阶段之间没有回看修正；Reflection 是**事后**对自己已产出的结果做评审再优化（执行—反思—优化），并且必须靠 Memory 存下轨迹。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n要不要接着往下走，我把 4.3.2 规划阶段里的 `PLANNER_PROMPT_TEMPLATE` 和 4.4.3 的 `ReflectionAgent` 并排拆开，对照看这两个“先规划”和“事后反思”的差别？"
+  },
+  {
+   "id": 3,
+   "question": "Workflow 和 Agent 的核心区别是什么？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 4,
+   "tokens": 18267,
+   "seconds": 14,
+   "answer": "## 一句话区别\n\n> **Workflow 是让 AI 按部就班地执行指令，而 Agent 则是赋予 AI 自由度去自主达成目标。**\n> [来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n---\n\n## 1. Workflow：预先编排的静态流程图\n\n核心是**对一系列任务或步骤进行预先定义的、结构化的编排**；它本质上是一个精确的、静态的流程图，规定了在什么条件下、按什么顺序执行哪些操作。\n\n教程中的典型例子是企业的**费用报销审批流程**：员工提交报销单，随后触发流程；如果金额小于 500 元，就直接由部门经理审批；如果金额大于 500 元，则先由部门经理审批，再流转至财务总监审批；审批通过后，通知财务部打款。**每一步和每一个判断条件都被精确地预先设定好。**\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n## 2. Agent：具备自主性的目标导向系统\n\n智能体是**具备自主性的、以目标为导向的系统**：它不只是执行预设指令，还能在一定程度上理解环境、进行推理、制定计划，并动态地采取行动以达成目标，而 LLM 在其中充当“大脑”。\n\n以“查询今天北京天气，并据此推荐景点”为例，它的自主性体现在三步：\n1. **规划与工具调用**：它自己把任务拆成“查天气”和“推荐景点”两步，再自主选择天气 API，并传入“北京”；\n2. **推理与决策**：拿到“晴朗，微风”后，它自行推理出“晴天适合户外”，进而筛选出故宫、颐和园等户外景点；\n3. **生成结果**：它综合信息，给出一段人性化回答，推荐颐和园。\n\n关键在于：**整个过程没有任何写死的 `if 天气=晴天 then 推荐颐和园` 规则**；若天气是雨天，它就会自行改推博物馆等室内场所。教程明确指出，**“这种基于实时信息进行动态推理和决策的能力，正是 Agent 的核心价值所在。”**\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n---\n\n## 3. 核心区别对照（我的归纳）\n\n| 维度 | Workflow | Agent |\n|---|---|---|\n| 步骤由谁决定 | 开发者事先写定 | LLM 现场决定 |\n| 流程形态 | 静态流程图，精确编排 | 动态规划，边做边判断 |\n| 分支条件 | 显式的 if-then 规则 | 由模型推理产生 |\n| 可预测性 | 高，可审计 | 低，依赖模型的自主判断 |\n| 适用场景 | 步骤稳定、要求可靠且可审计 | 环境开放、需要临场变通 |\n| 风险 | 遇到预设外情况就失效 | 可能跑偏，难以预测和调试 |\n\n前四行直接来自 1.4.3 的描述 [来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]。\n\n## 4. 延伸：这条区别在工程框架里的体现\n\n第六章讲解 LangGraph 时，把这条区别上升为设计取舍：**“涌现式协作”与“显式控制”之间的选择**。AutoGen、CAMEL 依赖“角色 + 目标”，让协作行为从简单对话规则中“涌现”出来，这种方式更接近人的交互，但**难以预测和调试**；LangGraph 则要求开发者明确写出每个步骤和跳转条件，因此牺牲了一部分“涌现”的惊喜，换来了**高度的可靠性、可控性和可观测性**。教程还指出，LangGraph 的行为虽然可控，但**缺少对话式智能体那种动态的、“涌现”式的交互**，它的强项在于执行确定的、可靠的流程 [来源：chapter6/第六章 框架开发实践.md#6.5.3 LangGraph 的优势与局限性分析] [来源：chapter6/第六章 框架开发实践.md#6.6 本章小结]。\n\n所以，这更像一条**谱系，而不是非此即彼的二选一**：实际系统常常是“Workflow 式骨架 + 局部放一个 Agent 节点或循环”。\n\n---\n\n## 5. 回到你之前学的第四章\n\n你已学完第四章的经典范式，可以这样对应记忆：**ReAct、Reflection 这类范式本身属于“Agent 侧”的机制**，它们把“流程图由开发者写”改成了“由模型在循环里自行决定下一步动作（ReAct）或自己评审已产出结果（Reflection）”。而像第二章里的“固定 prompt 模板串联”则更接近 Workflow 思路。\n\n如果你愿意，我们可以继续走读 4.4.3 的 ReflectionAgent 代码，看看“执行—反思—优化 + Memory 存轨迹”这三步在代码里是如何体现的；也可以先从这一节里挑一个概念复述给我听。"
+  },
+  {
+   "id": 4,
+   "question": "第八章的记忆系统有哪四种记忆类型？",
+   "correct": true,
+   "citation_ok": false,
+   "steps": 10,
+   "tokens": 38620,
+   "seconds": 21,
+   "answer": "第八章的记忆系统共有**四种记忆类型**，在 8.2.5 小节标题就是“四种记忆类型”，章节小结也总结了这四种[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]：\n\n**1. 工作记忆（WorkingMemory）** —— 最活跃的部分，存当前会话的临时信息。\n- 纯内存存储 + TTL 自动清理，访问极快，但系统重启后内容会丢失，正好契合\"临时、易变\"的定位[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 容量有限（默认 50 条），超出后按优先级淘汰；采用 **TF-IDF 词项权重相似度 + 关键词匹配** 的组合词法检索，最终得分 =（相关性 × 时间衰减）×（0.8 + 重要性 × 0.4）[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n**2. 情景记忆（EpisodicMemory）** —— 文件中的具体小节是 `（2）情景记忆（EpisodicMemory）`[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n**3. 语义记忆（SemanticMemory）** —— 文件中的具体小节是 `（3）语义记忆（SemanticMemory）`[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n**4. 感知记忆（PerceptualMemory）** —— 支持文本、图像、音频等多模态数据的存储与检索。\n- 采用**模态分离的存储策略**：为 text / image / audio 各建一个独立的 Qdrant 向量集合（perceptual_text、perceptual_image、perceptual_audio），避免维度不匹配、保证检索准确性[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 配了多模态编码器：text_embedder、CLIP（图像）、CLAP（音频）[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 检索支持**同模态**与**跨模态**两种模式：同模态用专业编码器精确匹配，跨模态需要更复杂的语义对齐机制[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n另外补充一点实现层面的细节：这四种类型并不总是全部启用。`MemoryManager` 的构造函数里 `enable_working/episodic/semantic` 默认 True，而 `enable_perceptual` **默认 False**（需要显式开启）；对应的 `MemoryTool` 默认的 `memory_types` 也是 `[\"working\", \"episodic\", \"semantic\"]` 三种[来源：chapter8/第八章 记忆与检索.md#8.2.4 记忆管理器]。\n\n---\n\n小提示：我在上面的检索中把情景记忆和语义记忆两节的正文原话拿到了一部分，但为保证引用准确，建议你直接在文档里翻到 `（2）情景记忆（EpisodicMemory）`（约 763 行）和 `（3）语义记忆（SemanticMemory）`（约 836 行之后）两节看原文。如果你想顺带把第四章还没弄懂的 Reflection（反思）范式再走一遍——反思的\"执行-反思-优化\"三步里，反思得到的经验其实正好该存进这里的**语义记忆**（跨会话的抽象知识），而一次次的尝试轨迹属于**情景记忆**——我们可以边看代码边对照，需要的话告诉我。"
+  },
+  {
+   "id": 5,
+   "question": "教程里哪一章讲了 MCP 协议？",
+   "correct": true,
+   "citation_ok": false,
+   "steps": 4,
+   "tokens": 10450,
+   "seconds": 8,
+   "answer": "**第十章「智能体通信协议」** 就是讲 MCP 协议的那一章，MCP 是这一章第一个、篇幅也最重的实战内容。\n\n## 大致结构\n\n**总览部分（10.1 智能体通信协议基础）**\n- 10.1.1 为何需要通信协议\n- 10.1.2 三种协议设计理念比较（MCP、A2A、ANP）\n- 10.1.3 HelloAgents 通信协议架构设计\n- 10.1.4 本章学习目标与快速体验\n［来源：chapter10/第十章 智能体通信协议.md#10.1 智能体通信协议基础］\n\n**MCP 主体部分（10.2 MCP 协议实战）**\n- 10.2.1 MCP 协议概念介绍\n- 10.2.2 使用 MCP 客户端\n- 10.2.3 MCP 传输方式详解\n- 10.2.4 在智能体中使用 MCP 工具\n- 10.2.5 MCP 社区生态\n［来源：chapter10/第十章 智能体通信协议.md#10.2 MCP 协议实战］\n\n## 这一章的定位\n\n本章为 HelloAgents 框架引入三种通信协议：**MCP** 用于智能体与工具的标准化通信，**A2A** 用于智能体间的点对点协作，**ANP** 用于构建大规模智能体网络，三者共同构成智能体通信的基础设施层。［来源：chapter10/第十章 智能体通信协议.md#第十章 智能体通信协议］\n\nMCP 的设计哲学是“上下文共享”：它不只是 RPC（远程过程调用）协议，更重要的是允许智能体与工具之间共享丰富的上下文信息。［来源：chapter10/第十章 智能体通信协议.md#10.1.2 三种协议设计理念比较］\n\n## 上手例子\n\n```python\nfrom hello_agents.tools import MCPTool\n\nmcp_tool = MCPTool()  # 内置服务器提供基础工具\ngithub_mcp = MCPTool(server_command=[\"npx\", \"-y\", \"@modelcontextprotocol/server-github\"])\nagent.add_tool(mcp_tool)\nagent.add_tool(github_mcp)\n```\n［来源：chapter10/第十章 智能体通信协议.md#第十章 智能体通信协议］\n\n## 另外还有两处涉及 MCP\n\n- **第十三章「智能旅行助手」**：这是 MCP 与多智能体协作的真实世界应用案例。［来源：README.md#目录］\n- 还有一个补充章节，专门对 **Agent Skills 与 MCP 做对比解读**。［来源：README.md#目录］\n\n你现在学完第四章，MCP 属于比较靠后的内容：按目录顺序，第十章在第七、八、九章之后［来源：README.md#目录］。要不要我先把第四章的 Reflection 部分补齐，再讲其他的？"
+  },
+  {
+   "id": 6,
+   "question": "ELIZA 是谁在哪一年发布的？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 3,
+   "tokens": 7412,
+   "seconds": 5,
+   "answer": "ELIZA 由**麻省理工学院的计算机科学家约瑟夫·魏泽鲍姆（Joseph Weizenbaum）**于 **1966 年**发布。[来源：chapter2/第二章 智能体发展史.md#2.2.1 ELIZA 的设计思想]\n\n下面补充几个要点：\n\n1. **ELIZA 不是单一程序**，而是一个可以执行不同“脚本”的框架；其中最有名、最成功的脚本是 **DOCTOR**，它模仿一位罗杰斯学派的非指导性心理治疗师。[来源：chapter2/第二章 智能体发展史.md#2.2.1 ELIZA 的设计思想]\n2. **ELIZA 的工作方式**：它不正面回答问题或提供信息，而是识别输入中的关键词，再应用预设的转换规则，把用户的陈述改成开放式提问。例如，“我为我的男朋友感到难过”可能被转换成“你为什么会为你的男朋友感到难过？”。[来源：chapter2/第二章 智能体发展史.md#2.2.1 ELIZA 的设计思想]\n3. **魏泽鲍姆的本意**并不是做出一个真正“理解”人类情感的程序；他反而想证明：机器可以在完全不理解对话内容的情况下，营造出“智能”和“共情”的假象。但出乎意料的是，许多和 ELIZA 交互过的人（包括他的秘书）产生了情感依赖，这就是著名的“**ELIZA 效应**”。[来源：chapter2/第二章 智能体发展史.md#2.2.1 ELIZA 的设计思想 / 2.2.3 核心逻辑的实现]\n4. 技术实现上，它依靠两项技术：**模式匹配（Pattern Matching）与文本替换（Text Substitution）**，共四步：关键词识别与排序、分解规则、重组规则、代词转换。[来源：chapter2/第二章 智能体发展史.md#2.2.2 模式匹配与文本替换]\n\n这几段位于第二章 2.2 节“构建基于规则的聊天机器人”，是符号主义时代的开篇案例。如果你也想运行 2.2.3 的迷你版 ELIZA 代码，或者先看 4.4.3 的 ReflectionAgent 走读，哪个先来？"
+  },
+  {
+   "id": 7,
+   "question": "第九章 ContextBuilder 的 GSSC 流水线，四个字母分别代表哪四个阶段？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 4,
+   "tokens": 11417,
+   "seconds": 12,
+   "answer": "**GSSC = Gather（汇集）→ Select（选择）→ Structure（结构化）→ Compress（压缩）**\n\n第九章 9.3.3 中说明的核心流水线全称为 `GSSC(Gather-Select-Structure-Compress)` [来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]。\n\n四个阶段分别是：\n\n1. **Gather（多源信息汇集）** — 从系统指令、记忆检索、RAG 检索、对话历史、自定义信息包等多个来源收集候选信息，输出一组 `ContextPacket`（信息包）。设计要点是：用 try-except 容错，避免单个来源失败影响整体；系统指令不参与评分，并采用最高优先级；对话历史只保留最近 N 条 [来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]。\n\n2. **Select（智能信息选择）** — 按相关性和新近性给候选信息包打分，在网络预算（token 预算）内挑选出要保留的信息包。示例中历史消息给出了 `relevance_score=0.6` 这类打分依据。这一阶段被描述为整个流水线的**核心**，它直接决定最终上下文的质量 [来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]。\n\n3. **Structure（结构化输出）** — 把散乱的信息包按类型分组，填入固定分区模板：`[Role & Policies]`、`[Task]`、`[Evidence]`（rag_result 或 knowledge 类）、`[Context]`、`[Output]`。好处是可读性、可调试性、可扩展性：新增信息源只需新增一个分区 [来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]。\n\n4. **Compress（兜底压缩）** — 只有在 token 数超过 max_tokens 时才触发保底处理；如果未超限，就直接把 context 原样返回。压缩时按分区分段处理，以尽量保持结构完整：能完整保留的分区就整段保留，对部分能保留的分区做截断并加上 `[... 内容已压缩 ...]`，但至少保留约 50 tokens 才值得保留，否则就 break。代码注释提示，生产环境中这部分可以用 LLM 摘要代替简单截断 [来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]。\n\n一句话理解：**先把候选材料全部汇集起来 → 再按相关性筛选 → 然后整理成固定版式的模板 → 最后在超出 token 限制时做保底压缩**；它和前面章节的范式一样，是一条“前端收集、后端保底”的流水线 [来源：chapter9/第九章 上下文工程.md#9.7 本章总结 > 工程实践]。\n\n第九章的总结还留了一道思考题，正好可以练习理解第 4 步：什么情况下简单截断或滑动窗口比 LLM 摘要更合适 [来源：chapter9/第九章 上下文工程.md#9.7 本章总结]。如果需要，我可以帮你读一下这段思考题，一起讨论。"
+  },
+  {
+   "id": 8,
+   "question": "LangGraph 的三个基本构成要素是什么？",
+   "correct": false,
+   "citation_ok": false,
+   "steps": 5,
+   "tokens": 20877,
+   "seconds": 14,
+   "answer": "已记下你的进度（第四章完成、已开始阅读第六章 LangGraph 部分），后面聊到时我会接着往下带。"
+  },
+  {
+   "id": 9,
+   "question": "第四章手写的 Plan-and-Solve，在第七章的 HelloAgents 框架里实现成了哪个类？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 5,
+   "tokens": 17168,
+   "seconds": 11,
+   "answer": "## 结论\n\n第四章手写的 `PlanAndSolveAgent`，在第七章框架里对应的是 **`PlanAndSolveAgent` 类**，文件位于 `hello_agents/agents/plan_solve_agent.py`，讲解在 **7.4.4 节 PlanAndSolveAgent**。[来源：chapter7/第七章 构建你的Agent框架.md#7.1.3 本章学习目标（目录结构）、7.4.4 PlanAndSolveAgent]\n\n## 几个关键点\n\n**1. 名字一样，但框架化后有一处强制改动**\n\n> 「与第四章自由文本的计划输出不同，框架化版本强制要求Planner以Python列表的格式输出计划，并提供了完整的异常处理机制，确保了后续步骤能够稳定执行。」[来源：chapter7/第七章 构建你的Agent框架.md#7.4.4 PlanAndSolveAgent]\n\n也就是说，第四章的 `Planner` 只靠提示词约束，要求模型输出 Python 列表；第七章则把“用 Python 列表格式输出计划”以及执行器提示词模板都固定为框架常量 `DEFAULT_PLANNER_PROMPT` 和 `DEFAULT_EXECUTOR_PROMPT`；并通过异常处理保证规划完成后各步骤能稳定执行，即使某步失败也不会中断。[来源：chapter7/第七章 构建你的Agent框架.md#7.4.4 PlanAndSolveAgent]\n\n**2. 执行器模板的结构和第四章基本保持一致**\n\n第七章的执行器模板仍接收「原始问题 `{question}` + 完整计划 `{plan}` + 历史步骤与结果 `{history}` + 当前步骤 `{current_step}`」四个输入，并要求「仅输出该步骤的最终答案，不要输出任何额外的解释或对话」。这与第四章“严格按计划逐步执行、每步结果作为下一步输入”的设计思路相同。[来源：chapter7/第七章 构建你的Agent框架.md#7.4.4 PlanAndSolveAgent] 对照第四章：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理\n\n**3. 练习方式变了**\n\n7.4.4 节没有再给出完整源码，只提供提示词模板，把实现方式改为让你自己写 `my_plan_solve_agent.py`，并在 `test_plan_solve_agent.py` 中 import `MyPlanAndSolveAgent` 进行自测。[来源：chapter7/第七章 构建你的Agent框架.md#7.4.4 PlanAndSolveAgent]\n\n**4. 它在框架里的定位**\n\n第七章一共重新实现了四种经典 Agent 范式：`SimpleAgent` → `ReActAgent` → `ReflectionAgent` → `PlanAndSolveAgent`，说明放在 `agents/` 实现层，与 `ReActAgent`、`ReflectionAgent` 平级。[来源：chapter7/第七章 构建你的Agent框架.md#7.1.3 本章学习目标、7.4.4 PlanAndSolveAgent]\n\n## 顺序建议\n\n既然你正在第七章，建议按 7.4.2 ReActAgent → 7.4.3 ReflectionAgent → 7.4.4 PlanAndSolveAgent 的顺序阅读。其中 7.4.3 正好能顺便巩固你之前没弄懂的 Reflection（执行、反思、优化三步 + Memory 存轨迹），看完框架版再回看第四章手写版，对比会更清楚。需要的话，我可以带你对比 7.4.3 与第四章的 `ReflectionAgent`，重点说明差异。"
+  },
+  {
+   "id": 10,
+   "question": "教程里有没有讲怎么用 Kubernetes 部署智能体？",
+   "correct": true,
+   "citation_ok": false,
+   "steps": 6,
+   "tokens": 20484,
+   "seconds": 12,
+   "answer": "我查过教程的全部文档，结论是：**教程里没有讲 Kubernetes（k8s）部署**。在全部文档中搜索 `Kubernetes`、`k8s`、`容器化`，都没有匹配结果（[搜索记录：grep 关键词 Kubernetes / k8s / 容器化，无命中]）。\n\n教程目录共 16 章，从第一章“初识智能体”到第十六章“毕业设计”，没有独立的“部署运维”章节（[来源：_sidebar.md#目录结构]）。与部署相近的内容只有零星的几处：\n\n1. **MCP 服务器的打包与发布（使用 Dockerfile）**：这是教程里最接近“部署”的部分。第十章在讲发布 MCP Server 到 Smithery 平台时，推荐在项目里放一个 `Dockerfile`，并在 `smithery.yaml` 中配置 `runtime: container`、`build.dockerfile`、`dockerBuildPath`、`startCommand` 等字段。章节还专门说明：“虽然 Smithery 会自动生成 Dockerfile，但提供自定义 Dockerfile 可以确保部署成功”，并给出 Dockerfile 配置说明（[来源：chapter10/第十章 智能体通信协议.md#10.x MCP 服务器发布（准备发布 / Smithery 配置）]）。也就是说，教程讲到的是“单个 MCP 服务打包成容器”，但没有讲到集群编排。\n\n2. **低代码平台的部署方式**：Dify 支持本地部署（官方提供 Docker Compose 一键启动）和云端 SaaS 部署，用户可以自建部署在本地或私有环境，也可以使用官方云服务（[来源：chapter5/第五章 基于低代码平台的智能体搭建.md#5.3.1 Dify 的介绍与生态]）。这是“用平台方提供的部署方案”，同样不是 k8s。\n\n3. **模型的本地部署**：第七章讲 HelloAgentsLLM 扩展时，引入 VLLM 和 Ollama 作为本地模型部署方案，并将其定位为生产级补充（[来源：chapter7/第七章 构建你的Agent框架.md#7.2 HelloAgentsLLM扩展]）。这属于模型推理部署，也不是 k8s。\n\n4. **教程里明确承认“部署”是学习者自己需要补的下一步**：第十六章总结里写到，完成毕设后“也可以扩展技术栈，学习 Web 开发构建完整的应用、学习数据库实现数据持久化、**学习部署将应用上线**”（[来源：chapter16/第十六章 毕业设计.md#16.7 总结与展望]）。可见教程把“上线上云、容器编排”留作课外延伸。\n\n因此，如果你想用 Kubernetes 部署智能体，教程没有这部分内容，需要参照官方 k8s 文档或 HelloAgents 仓库自身的部署说明。如果你现在正学到第四章的 Reflection，我建议先把这条主线补完；如果你已经学过第四章，我们现在就可以开始读 4.4.3 的 ReflectionAgent 代码。你希望先做哪一项？"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "summary": {
+  "答对率": 1.0,
+  "引用正确率": 1.0,
+  "平均步数": 4.0,
+  "平均 tokens": 15203.0
+ },
+ "results": [
+  {
+   "id": 8,
+   "question": "LangGraph 的三个基本构成要素是什么？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 4,
+   "tokens": 15203,
+   "seconds": 14,
+   "answer": "# LangGraph 的三个基本构成要素\n\n先说前提：LangGraph 把智能体的执行流程看成**状态机（State Machine）**，并表示为**有向图（Directed Graph）**，这与前面基于“对话”的框架（AutoGen、CAMEL）思路不同[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n三个要素是：**全局状态（State）、节点（Nodes）、边（Edges）**。\n\n## 1. 全局状态（State）：共享的数据容器\n\n整个图的执行都围绕一个共享状态对象进行。它通常定义成 Python 的 `TypedDict`，可以装任何需要追踪的信息（对话历史、中间结果、迭代次数等），**所有节点都能读取和更新这个中心状态**：\n\n```python\nfrom typing import TypedDict, List\n\nclass AgentState(TypedDict):\n    messages: List[str]      # 对话历史\n    current_task: str        # 当前任务\n    final_answer: str        # 最终答案\n```\n[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n## 2. 节点（Nodes）：执行计算步骤的单元\n\n每个节点就是一个 Python 函数：**接收当前状态作为输入，返回更新后的状态作为输出**。文档里给的例子是 `planner_node`（制定计划，把计划追加到 `state[\"messages\"]`）和 `executor_node`（读取最新计划并执行，把结果追加进状态）[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n## 3. 边（Edges）：定义跳转逻辑\n\n- **常规边**：一个节点的输出总是流向另一个固定节点；\n- **条件边（Conditional Edges）**：通过一个函数判断当前状态，动态决定下一步跳到哪个节点。这是 LangGraph “最强大的功能”，也是**实现循环和复杂逻辑分支的关键**[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n```python\ndef should_continue(state: AgentState) -> str:\n    if len(state[\"messages\"]) < 3:\n        return \"continue_to_planner\"   # 返回的字符串要和条件边定义的键匹配\n    else:\n        state[\"final_answer\"] = state[\"messages\"][-1]\n        return \"end_workflow\"\n```\n[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n定义好这三者后，就可以“像搭积木一样”用 `StateGraph`、`END` 组装成可执行的工作流[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]。\n\n---\n\n## 顺带帮你连接一下上一章未理解的 Reflection\n\n你之前困惑的 Reflection（执行、反思、优化三个步骤，并且需要 Memory 保存轨迹），在 LangGraph 里其实天然对应：\n\n- **State** 就是保存“轨迹记忆”的容器（对应你学过的 Memory）；\n- **Nodes** 分别对应执行、反思、优化三个步骤；\n- **条件边** 就是“反思是否通过、要不要再来一轮”的判断，因此 LangGraph 对**循环的原生支持**，正是构建“反思-修正”循环的关键[来源：chapter6/第六章 框架开发实践.md#6.5.3 LangGraph 的优势与局限性分析]。\n\n也就是说，LangGraph 明确展示了 Reflection 范式的循环结构，对你这个薄弱点是很好的补充。要不要我接着带你读 4.4.3 的 ReflectionAgent 代码，再对着 6.5.2 的 LangGraph 实战案例做对比？"
+  }
+ ]
+}

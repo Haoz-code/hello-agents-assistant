@@ -1,0 +1,110 @@
+{
+ "summary": {
+  "答对率": 1.0,
+  "引用正确率": 0.9,
+  "平均步数": 5.4,
+  "平均 tokens": 31274.3
+ },
+ "results": [
+  {
+   "id": 1,
+   "question": "ReAct 有哪些固有的局限性？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 5,
+   "tokens": 37214,
+   "seconds": 23,
+   "answer": "第四章 4.2.4 节专门总结了 ReAct 的**固有局限性**，一共四条：\n\n**1. 对 LLM 自身能力的强依赖**\nReAct 流程能否成功，高度依赖底层 LLM 的综合能力。如果 LLM 的逻辑推理能力、指令遵循能力或格式化输出能力不足，它很容易在 `Thought` 环节产生错误的规划，或者在 `Action` 环节生成不符合格式的指令，导致整个流程中断。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n**2. 执行效率问题**\n由于采用循序渐进的推进方式，完成一个任务通常需要多次调用 LLM，而每次调用都伴随网络延迟和计算成本。对于需要很多步骤的复杂任务，这种串行的“思考-行动”循环会导致较高的总耗时和费用。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n**3. 提示词的脆弱性**\n整个机制的稳定运行建立在一个精心设计的提示词模板上。模板中的任何微小变动，甚至只是用词差异，都可能影响 LLM 的行为；此外，并非所有模型都能持续稳定地遵循预设格式，这增加了实际应用中的不确定性。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n**4. 可能陷入局部最优**\n步进式决策意味着智能体缺乏全局的、长远的规划。它可能因为眼前的 `Observation` 而选择一条看似正确但长远来看并非最优的路径，甚至在某些情况下陷入“原地打转”的循环。[来源：chapter4/第四章 智能体经典范式构建.md#4.2.4 ReAct 的特点、局限性与调试技巧]\n\n---\n\n如果把这几条局限与教程中后面两个范式放在一起对照，会更好理解：\n\n- 针对第 4 条所说的“只看眼前一步、缺乏全局规划”，教程在引出 Plan-and-Solve 时做了个类比：ReAct 像“根据现场的蛛丝马迹（Observation）一步步推理，随时调整调查方向”的侦探，而 Plan-and-Solve 像“在动工之前必须先绘制出完整的蓝图，然后严格按照蓝图来施工”的建筑师；这种“先谋后动”的策略使智能体在处理需要长远规划的复杂任务时保持更高的目标一致性，避免在中间步骤中迷失方向。[来源：chapter4/第四章 智能体经典范式构建.md#4.3 Plan-and-Solve；chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n- 针对“智能体一旦完成任务，工作流程便告结束、初始答案可能存在谬误”这一点，教程在 4.4 节说明：ReAct 和 Plan-and-Solve 生成的初始答案，无论是行动轨迹还是最终结果，都可能存在谬误或有待改进之处；Reflection 机制正是为智能体引入一种事后的自我校正循环。4.4.1 节进一步指出，Reflection 为智能体提供了一个内部纠错回路，使其不再完全依赖外部工具的反馈（ReAct 的 Observation），从而能够修正更高层次的逻辑和策略错误。[来源：chapter4/第四章 智能体经典范式构建.md#4.4 Reflection；chapter4/第四章 智能体经典范式构建.md#4.4.1 Reflection 机制的核心思想]\n\n如果你愿意继续看，可以对照 4.4.3 的 ReflectionAgent 代码，看“内部纠错回路”是如何实现成“执行-反思-优化”迭代循环的。"
+  },
+  {
+   "id": 2,
+   "question": "Plan-and-Solve 把流程分成哪两个阶段？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 2,
+   "tokens": 8540,
+   "seconds": 7,
+   "answer": "Plan-and-Solve 将任务处理明确分为两个阶段：**先 Plan（规划），再 Solve（执行）**。\n\n**1. 规划阶段（Planning Phase）**\n智能体收到用户的完整问题后，第一步既不直接解答问题，也不调用工具；它先**把问题分解，并制定出一份清晰、分步骤的行动计划**。这份计划本身就是一次大语言模型调用的产物。\n[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n**2. 执行阶段（Solving Phase）**\n拿到完整计划后，智能体进入执行阶段，**严格按照计划中的步骤逐一执行**。每一步执行都可能是一次独立的 LLM 调用，也可能是对前一步结果进行处理，直到计划中的所有步骤都完成，最终得出答案。\n[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n教程还用了一个比喻来说明这两个阶段的分工：ReAct 像经验丰富的侦探，根据现场线索（Observation）一步步推理并随时调整方向；Plan-and-Solve 则像建筑师，动工前先画出完整蓝图（Plan），再严格按蓝图施工（Solve）。[来源：chapter4/第四章 智能体经典范式构建.md#4.3 Plan-and-Solve]\n\n书里也给出了形式化表达：规划模型 π_plan 根据原问题 q 生成含 n 步的计划 P=(p₁,…,pₙ)，即 P = π_plan(q)；随后执行模型 π_solve 逐步求解，第 i 步的解 sᵢ 会同时依赖原始问题 q、完整计划 P 以及之前步骤的结果。[来源：chapter4/第四章 智能体经典范式构建.md#4.3.1 Plan-and-Solve 的工作原理]\n\n如果想把两阶段的提示词设计看清楚，我们可以接着读 4.3.2 的提示词与实现部分。"
+  },
+  {
+   "id": 3,
+   "question": "Workflow 和 Agent 的核心区别是什么？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 8,
+   "tokens": 56018,
+   "seconds": 36,
+   "answer": "## 一句话概括核心区别\n\n> **Workflow 是让 AI 按部就班地执行指令，Agent 则是赋予 AI 自由度去自主达成目标。**\n> [来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n---\n\n### 1. 本质区别：静态流程图与目标导向系统\n\n**Workflow（工作流）** 是一种传统的自动化范式，核心是**对一系列任务或步骤进行预先定义的、结构化的编排**。从本质上说，它是一张精确的、静态的流程图，规定了在何种条件下、以何种顺序执行哪些操作。\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n文档中的典型例子是某企业的费用报销审批流程：员工提交报销单（触发）→ 如果金额小于 500 元，直接由部门经理审批 → 如果金额大于 500 元，先由部门经理审批，再流转至财务总监审批 → 审批通过后，通知财务部打款。文档特别强调：**整个过程的每一步、每一个判断条件都被精确地预先设定**。\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n**Agent（智能体）** 与工作流不同，它是一个**具备自主性的、以目标为导向的系统**。它不仅仅执行预设指令，还能在一定程度上理解环境、进行推理、制定计划，并动态地采取行动以达成最终目标。文档指出，**LLM 在其中扮演着“大脑”的角色**。\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n---\n\n### 2. 用同一个任务对比\n\n文档使用 1.3 节的智能旅行助手演示这个案例：用户输入“你好，请帮我查询一下今天北京的天气，然后根据天气推荐一个合适的旅游景点。”它处理这个请求的过程如下：\n\n1. **规划与工具调用**：Agent 首先把任务拆解为两个步骤：① 查询天气；② 基于天气推荐景点。然后，它会自主选择并调用“天气查询 API”，并将“北京”作为参数传入。\n2. **推理与决策**：假设 API 返回“晴朗，微风”，LLM 这个“大脑”会基于这个信息推理出“晴天适合户外活动”，再在知识库中、或通过搜索引擎这个工具，筛选出故宫、颐和园、天坛公园等北京的户外景点。\n3. **生成结果**：Agent 会综合这些信息，给出完整、像人说话一样的回答，推荐颐和园。\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n关键对比：**在这个过程中，没有任何写死的 `if天气=晴天 then 推荐颐和园` 规则**。如果天气变成“雨天”，Agent 会自主推理并推荐国家博物馆、首都博物馆等室内场所。文档由此给出结论：**这种基于实时信息进行动态推理和决策的能力，正是 Agent 的核心价值所在。**\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n---\n\n### 3. 对比总览（只列原文明确写出的内容）\n\n| 维度 | Workflow | Agent |\n|---|---|---|\n| 定位 | 一种传统的自动化范式 | 具备自主性的、以目标为导向的系统 |\n| 核心 | 对一系列任务或步骤进行预先定义的、结构化的编排 | 不只是执行预设指令，而是理解环境、推理、制定计划、动态采取行动 |\n| 任务与逻辑形态 | 本质上是精确的、静态的流程图，规定在何种条件下、以何种顺序执行哪些操作 | 以最终目标为导向，根据实时信息做判断 |\n| 判断条件 | 每一步、每一个判断条件都被精确地预先设定（如报销流程） | 没有写死的 if-then 规则（如天气案例） |\n| 文档明确点出的核心价值 | 原文未对 Workflow 的核心价值作此类概括 | 基于实时信息进行动态推理和决策 |\n\n[来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n\n---\n\n### 4. 两点需要留意的细节\n\n- **本节没有给出“什么场景该用哪个”的结论。** 文档只说两者的“底层逻辑、核心特征和适用场景却截然不同”，但没有展开说明各自适合什么场景，而是把它留成了一道习题：习题 3 给出某电商公司处理售后退款申请的两种方案（方案 A 是按金额、是否超过 7 天分档的固定 `Workflow`，方案 B 是理解退款政策、分析用户历史行为、评估商品状况并自主决策的 `Agent`），并明确问“**在什么情况下 `Workflow` 更合适？什么情况下 `Agent` 更有优势？如果你是该电商公司的负责人，你更倾向于采用哪种方案？是否存在一个方案 C，能够结合两种方案，达到扬长避短的效果？**”\n  [来源：chapter1/第一章 初识智能体.md#1.4.3 Workflow 和 Agent 的差异]\n  [来源：chapter1/第一章 初识智能体.md#习题]\n  也就是说，各自适用什么场景，在教程里被当作需要你自行思考的问题，并没有现成结论；如果想练习，我们可以拿习题 3 一起做一遍。\n- **注意区分概念归属。** 1.4.3 讲的只是“Workflow 与 Agent”这一组对比（工作流与基于 LLM 的智能体），这也与 1.5 本章小结中“同时讲解了 Workflow 与 Agent 的差异”相呼应；它不涉及其他章节里的具体运行范式，两者的内容不在此节讨论范围内。\n  [来源：chapter1/第一章 初识智能体.md#1.5 本章小结]"
+  },
+  {
+   "id": 4,
+   "question": "第八章的记忆系统有哪四种记忆类型？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 9,
+   "tokens": 45387,
+   "seconds": 32,
+   "answer": "第八章 8.2.5 节把记忆系统分为四种记忆类型：工作记忆、情景记忆、语义记忆和感知记忆。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n① **工作记忆（WorkingMemory）**\n- 它负责存储当前对话会话中的临时信息，设计重点是快速访问与自动清理。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 它采用纯内存存储，并配合 TTL（Time To Live）机制进行自动清理。这种方案的优点是访问速度极快，但系统重启后其中的内容会丢失，这正好符合它存放“临时、易变信息”的定位。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 它的容量有限，默认 50 条，TTL 默认 60 分钟。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 它的检索采用“组合词法检索”：先用 TF-IDF 计算词项权重相似度，同时结合关键词匹配；评分公式为 `(相关性 × 时间衰减) × (0.8 + 重要性 × 0.4)`。文档还特别强调，TF-IDF 的词项权重表示**不等同于**基于稠密嵌入的语义检索。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n② **情景记忆（EpisodicMemory）**\n- 它负责存储具体的事件和经历，设计重点是保持事件的完整性和时间序列关系。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 它采用 SQLite 和 Qdrant 的混合存储方案：SQLite 负责结构化数据存储和复杂查询，Qdrant 负责高效向量检索；它还支持时间序列检索、会话级检索，以及结构化过滤加语义向量检索。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n③ **语义记忆（SemanticMemory）**\n- 它负责存储抽象的概念、规则和知识，设计重点是知识的结构化表示与智能推理能力，是“记忆系统中最复杂的部分”。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 它采用 Neo4j 图数据库和 Qdrant 向量数据库的混合架构：既能做快速语义检索，又能利用知识图谱进行复杂关系推理；写入时还会自动提取实体和关系来构建知识图谱。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n④ **感知记忆（PerceptualMemory）**\n- 它支持文本、图像、音频等多模态数据的存储与检索，并采用“模态分离”的存储策略：为不同模态各建一个独立的向量集合，以避免维度不匹配，同时保证检索准确性。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n- 它的检索支持同模态和跨模态两种模式：同模态用专业编码器精确匹配（图像用 CLIP、音频用 CLAP），跨模态则需要更复杂的语义对齐机制。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]\n\n可以这样记：**工作记忆=当下临时（内存+TTL）、情景记忆=某次经历（SQLite+向量）、语义记忆=抽象知识（图+向量）、感知记忆=多模态（按模态分库）**。在 `AgentMemory` 中，这四种类型都是可分别开启或关闭的子系统，通过 `enable_working`、`enable_episodic`、`enable_semantic`、`enable_perceptual` 四个开关控制。[来源：chapter8/第八章 记忆与检索.md#8.2.5 四种记忆类型]"
+  },
+  {
+   "id": 5,
+   "question": "教程里哪一章讲了 MCP 协议？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 6,
+   "tokens": 35337,
+   "seconds": 18,
+   "answer": "**MCP 协议主要在第十章《智能体通信协议》中讲解。** 目录中该章的“关键内容”一栏写的就是“MCP、A2A、ANP 等协议解析”。[来源：README.md#内容导航]\n\n具体位置：\n\n- **10.2 MCP 协议实战** 是 MCP 的主要讲解小节，本章为 MCP 专设的实战小节共有 5 个：[来源：chapter10/第十章 智能体通信协议.md#第十章 智能体通信协议]\n  - **10.2.1 MCP 协议概念介绍**（第 218 行起）：把 MCP 比作智能体的“USB-C”，它统一了智能体与外部工具的交互方式；并介绍 Host、Client、Servers 三层架构；还辨析了 MCP 与 Function Calling 是互补关系，Function Calling 属于模型能力，MCP 属于工程层的连接标准。[来源：chapter10/第十章 智能体通信协议.md#10.2.1 MCP 协议概念介绍]\n  - **10.2.2 使用 MCP 客户端**（第 401 行起）\n  - **10.2.3 MCP 传输方式详解**（第 595 行起）\n  - **10.2.4 在智能体中使用 MCP 工具**（第 771 行起）\n  - **10.2.5 MCP 社区生态**（第 1029 行起）\n\n另外还有两处提到 MCP，但它们不是主要讲解内容：\n- 10.1.2 节把 MCP、A2A、ANP 三种协议放在一起比较设计理念，并将 MCP 定位为“智能体与工具的桥梁”。[来源：chapter10/第十章 智能体通信协议.md#10.1.2 三种协议设计理念比较]\n- **第十三章《智能旅行助手》** 是“MCP 与多智能体协作的真实世界应用”；社区精选里还有一篇《05-Agent Skills 与 MCP 对比解读》。[来源：README.md#内容导航]\n\n想从哪一节开始？我可以带你走读 10.2.1 的三层架构，或者直接看 10.2.2 的代码。"
+  },
+  {
+   "id": 6,
+   "question": "ELIZA 是谁在哪一年发布的？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 2,
+   "tokens": 8564,
+   "seconds": 6,
+   "answer": "**ELIZA 由麻省理工学院（MIT）的计算机科学家约瑟夫·魏泽鲍姆（Joseph Weizenbaum）在 1966 年发布。**\n\n几点补充，均来自同一小节：\n\n- 它是早期自然语言处理领域著名的尝试之一；不过 ELIZA 本身并非单一程序，而是一个可以执行不同“脚本”的框架。[来源：chapter2/第二章 智能体发展史.md#2.2.1 ELIZA 的设计思想]\n- 其中最广为人知、也最成功的脚本是 **DOCTOR**，它模仿一位罗杰斯学派的非指导性心理治疗师。[来源：chapter2/第二章 智能体发展史.md#2.2.1 ELIZA 的设计思想]\n- 上述小节的完整小节标题为“第二章 智能体发展史 > 2.2 构建基于规则的聊天机器人 > 2.2.1 ELIZA 的设计思想”，内容位于第 123–131 行附近。[来源：chapter2/第二章 智能体发展史.md#2.2 构建基于规则的聊天机器人]\n\n需要我接着讲 ELIZA 的模式匹配与文本替换四步算法，或者带你看它的代码实现吗？"
+  },
+  {
+   "id": 7,
+   "question": "第九章 ContextBuilder 的 GSSC 流水线，四个字母分别代表哪四个阶段？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 4,
+   "tokens": 16376,
+   "seconds": 18,
+   "answer": "**GSSC 是 Gather → Select → Structure → Compress 四个阶段**，ContextBuilder 的核心流水线就按这个顺序执行。\n\n出处：[来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]（第 219 行原文：“ContextBuilder 的核心是 GSSC(Gather-Select-Structure-Compress)流水线”，文件开头第 13 行的工具清单里也是同样写法）\n\n各阶段的职责：\n\n| 字母 | 阶段 | 做什么 | 关键点 |\n|---|---|---|---|\n| **G** | Gather：多源信息汇集 | 第一阶段从系统指令、对话历史、RAG 检索结果、自定义 ContextPacket 等多个来源汇集**候选**信息包（`_gather`） | 每个外部源调用都用 try-except 包裹，单个源失败不影响整体；系统指令标为最高优先级、不参与评分；对话历史只保留最近几条 |\n| **S** | Select：智能信息选择 | 第二阶段根据**相关性和新近性**对候选包打分排序，按可用 token 预算选出要留下的信息（`_select`） | 文档称这是“整个流水线的核心，直接决定了最终上下文的质量” |\n| **S** | Structure：结构化输出 | 第三阶段把选中的包按类型分组，拼成带分区的模板：`[Role & Policies]` / `[Task]` / `[Evidence]` / `[Context]` / `[Output]`（`_structure`） | 好处是可读性、可调试性（快速定位哪个区出问题）、可扩展性（加新源只需加分区） |\n| **C** | Compress：兜底压缩 | 第四阶段只在超出 token 上限时触发：先算 token，不超限就直接返回；超限则**按 `\\n\\n` 分区压缩**，逐区完整保留，直到预算不够的那一区做截断并加 `[... 内容已压缩 ...]` 标记（`_compress` / `_truncate_text`） | 设计原则是“保持结构完整性”，即使预算紧张也要让每个分区尽量都留下点信息；至少保留 50 tokens |\n\n依次来源：[来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]（Gather 在第 221–305 行附近，Select 从第 308 行起，Structure 在第 437–496 行，Compress 在第 497–556 行）\n\n一点提醒：习题里说“压缩阶段使用 LLM 进行智能摘要”，但本节的参考实现里写的是**简单截断**，注释里说的是“生产环境中可以使用 LLM 摘要”。所以你如果照着 9.3.4 的代码读，会看到的是截断逻辑，别以为漏看了 LLM 调用。[来源：chapter9/第九章 上下文工程.md#9.3.3 GSSC 流水线详解]（第 535 行注释）和 [来源：chapter9/第九章 上下文工程.md#习题]（第 2792 行）\n\n另外，第 9.7 节总结中也把“实现 GSSC 流水线、提供统一上下文管理接口”列为本章的工程实践要点之一。[来源：chapter9/第九章 上下文工程.md#9.7 本章总结 > 工程实践]\n\n要不要我带你走一遍 9.3.4 里 `ContextBuilder.build()` 把四个阶段串起来的主流程代码？"
+  },
+  {
+   "id": 8,
+   "question": "LangGraph 的三个基本构成要素是什么？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 4,
+   "tokens": 20860,
+   "seconds": 10,
+   "answer": "# LangGraph 的三个基本构成要素\n\n教程把 LangGraph 的智能体执行流程建模为**状态机**，并表示为**有向图**：节点代表具体的计算步骤（例如调用 LLM、执行工具），边定义节点之间的跳转逻辑。要理解它，需要先掌握三个基本构成要素：\n\n## 1. 全局状态（State）\n整个图的执行过程都围绕一个**共享的状态对象**进行。这个状态通常定义为一个 Python `TypedDict`，可以包含任何需要追踪的信息，如对话历史、中间结果和迭代次数等；**所有节点都能读取并更新**这个中心状态。\n\n```python\nclass AgentState(TypedDict):\n    messages: List[str]      # 对话历史\n    current_task: str        # 当前任务\n    final_answer: str        # 最终答案\n```\n[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n## 2. 节点（Nodes）\n每个节点都是一个 **Python 函数**：它接收当前状态作为输入，并返回更新后的状态作为输出。节点是执行具体工作的单元，例如 `planner_node`（制定计划）和 `executor_node`（执行计划）这两个函数都会向 `state[\"messages\"]` 追加内容，然后将状态返回。\n\n[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n## 3. 边（Edges）\n边负责连接节点，并定义工作流的方向。边分为两类：\n- **常规边**：指定一个节点的输出总是流向另一个固定的节点；\n- **条件边（Conditional Edges）**：通过一个函数判断当前状态，动态决定下一步跳到哪个节点。**这是实现循环和复杂分支的关键**，也是 LangGraph 最强大的功能。\n\n```python\ndef should_continue(state: AgentState) -> str:\n    if len(state[\"messages\"]) < 3:\n        return \"continue_to_planner\"   # 返回值需与条件边定义的键匹配\n    else:\n        state[\"final_answer\"] = state[\"messages\"][-1]\n        return \"end_workflow\"\n```\n[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n## 三个要素的组装方式\n定义完状态、节点和边后，就可以像搭积木一样把它们组装起来：`StateGraph(AgentState)` 初始化图 → `add_node()` 添加节点 → `set_entry_point()` 设置入口 → `add_edge()` 添加常规边 → `add_conditional_edges()` 添加条件边（路由映射到目标节点或 `END`）→ `compile()` 后 `stream()` 运行。\n\n```python\nworkflow = StateGraph(AgentState)\nworkflow.add_node(\"planner\", planner_node)\nworkflow.add_node(\"executor\", executor_node)\nworkflow.set_entry_point(\"planner\")\nworkflow.add_edge(\"planner\", \"executor\")\nworkflow.add_conditional_edges(\"executor\", should_continue,\n    {\"continue_to_planner\": \"planner\", \"end_workflow\": END})\napp = workflow.compile()\n```\n[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n另外，第 6.5.2 节的实战案例“三步问答助手”就是按**定义状态 → 创建节点 → 构建图 → 运行应用**这四步来写的，可以作为你动手练习的模板。[来源：chapter6/第六章 框架开发实践.md#6.5.2 三步问答助手]\n\n顺便说一句：这里的“条件边+回跳”正好能实现你在第四章遇到的**反思-修正循环**（教程在优势部分明确提到，通过条件边可以轻松构建“反思-修正”循环，这是构建能自我优化的智能体的关键）[来源：chapter6/第六章 框架开发实践.md#6.5.3 LangGraph 的优势与局限性分析]——如果想把它和 Reflection 范式对照着看，可以告诉我，我们再一起查相关代码。"
+  },
+  {
+   "id": 9,
+   "question": "第四章手写的 Plan-and-Solve，在第七章的 HelloAgents 框架里实现成了哪个类？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 6,
+   "tokens": 32031,
+   "seconds": 17,
+   "answer": "**框架里对应的类名是 `PlanAndSolveAgent`**，位于 `hello_agents/agents/plan_solve_agent.py`。\n\n具体来说：\n\n- 第七章的 7.4 节把第四章的三种范式（ReAct、Plan-and-Solve、Reflection）统一在框架中重构，并新增 SimpleAgent；其中 Plan-and-Solve 的实现就是 `PlanAndSolveAgent`。[来源：chapter7/第七章 构建你的Agent框架.md#7.4 Agent范式的框架化实现]\n- 框架的目录结构里，Agent 实现层与第四章的对应关系是：[来源：chapter7/第七章 构建你的Agent框架.md#7.1.3 本章学习目标]\n  - SimpleAgent：`agents/simple_agent.py`\n  - ReActAgent：`agents/react_agent.py`\n  - ReflectionAgent：`agents/reflection_agent.py`\n  - **PlanAndSolveAgent：`agents/plan_solve_agent.py`**\n- 注意，书中练习部分使用的是 `MyPlanAndSolveAgent`（位于 `my_plan_solve_agent.py`）。它**不是**这个框架类：它是你继承框架类后自己重写实现的版本，因此测试文件里是 `from my_plan_solve_agent import MyPlanAndSolveAgent`，并由 `MyPlanAndSolveAgent(...)` 创建。[来源：chapter7/第七章 构建你的Agent框架.md#7.4.4 PlanAndSolveAgent] 同样的命名约定也出现在 SimpleAgent 那一节中，例如 `from hello_agents import SimpleAgent, HelloAgentsLLM, Config, Message, ToolRegistry` 后再由 `class MySimpleAgent(SimpleAgent)` 创建子类。[来源：chapter7/第七章 构建你的Agent框架.md#7.4.1 SimpleAgent]\n\n和你在第四章手写的版本相比，框架版主要有这几点变化：[来源：chapter7/第七章 构建你的Agent框架.md#7.4.4 PlanAndSolveAgent]\n\n1. **计划的输出格式被强制约束为 Python 列表**（`[\"步骤1\", \"步骤2\", ...]`），不再像第四章那样输出自由文本计划；同时配有 `DEFAULT_PLANNER_PROMPT` 和 `DEFAULT_EXECUTOR_PROMPT` 两套默认模板，其中执行器模板包含 `{question}`、`{plan}`、`{history}`、`{current_step}`。\n2. **提供了完整的异常处理机制**，以保证后续步骤能稳定执行；整个框架共有统一的异常体系，位于 `core/exceptions.py`。\n3. 支持通过 `custom_prompts` 传入自定义的 planner 和 executor 提示词，例如数学专用提示词。\n4. 遵循统一的 `Agent` 基类和标准接口，其初始化参数、`run()`、`get_history()` 都和其他范式一致。[来源：chapter7/第七章 构建你的Agent框架.md#7.4 Agent范式的框架化实现]\n\n另外提一句（和你未弄懂的 Reflection 有关）：7.4.3 的 ReflectionAgent 就在 7.4.4 的上一节。等你学到第七章时，可以顺带把它和手写版对照，正好回应之前对 Reflection 的疑问。"
+  },
+  {
+   "id": 10,
+   "question": "教程里有没有讲怎么用 Kubernetes 部署智能体？",
+   "correct": true,
+   "citation_ok": false,
+   "steps": 8,
+   "tokens": 52416,
+   "seconds": 26,
+   "answer": "我查过整个教程，**没有出现“Kubernetes”这个词**，也没有任何 K8s 清单、Helm、Pod/Deployment 之类的编排内容。所以严格来说，教程没有讲怎么用 Kubernetes 部署智能体。\n\n不过，与部署相关的实践在几个地方有涉及，可以作为替代参考：\n\n- **容器化打包（最接近 K8s 前置准备的一处）**：第十章讲把 MCP 服务器发布到 Smithery 时，列出了标准项目结构，其中 `Dockerfile` 的注释是“Docker 构建配置（推荐）”，`smithery.yaml` 中写 `runtime: container`、`dockerfile: Dockerfile`、`dockerBuildPath: .`；必需项是 `pyproject.toml` 和 `smithery.yaml`，说明“虽然 Smithery 会自动生成 Dockerfile，但提供自定义 Dockerfile 可以确保部署成功”。也就是说，教程只做到“打成镜像 + 交给托管平台”，没有再往下做集群编排。[来源：chapter10/第十章 智能体通信协议.md#10.5.2 上传 MCP 服务器]\n\n- **分布式或工业级部署的说明**：介绍 AgentScope 时提到，它“专门为构建大规模、高可靠性的多智能体应用而设计”，内置分布式部署、容错恢复、可观测性等企业级特性，适合长期稳定运行的生产环境。这只是框架层面的特性介绍，没有展开部署步骤。[来源：chapter6/第六章 框架开发实践.md#6.3 框架二：AgentScope]\n\n- **模型侧的生产部署**：第十一章讲完强化学习训练后，11.6.4 节是模型导出（合并 LoRA 权重）、推理优化（量化）等部署建议，属于“部署模型”而不是“部署智能体应用”。[来源：chapter11/第十一章 Agentic-RL.md#11.6.4 生产部署]\n\n- **依赖服务的 Docker 启动方式**：第八章在 `.env` 配置示例里，本地 Qdrant、本地 Neo4j 的地址都标注了“需要 Docker”，例如 `QDRANT_URL=http://localhost:6333`、`NEO4J_URI=bolt://localhost:7687`。[来源：chapter8/第八章 记忆与检索.md#8.1.4 本章学习目标与快速体验]\n\n- 低代码平台 Dify“支持本地部署（官方提供 Docker Compose 一键启动）和云端部署”，但这是部署平台本身，不是你写的智能体。[来源：chapter5/第五章 基于低代码平台的智能体搭建.md#5.3.1 Dify 的介绍与生态]\n\n- 第十三章智能旅行助手结尾只把“部署到生产环境，服务真实用户”列为后续可选方向，没有具体内容。[来源：chapter13/第十三章 智能旅行助手.md#13.7 结语]\n\n所以如果你的目标是“把智能体上 K8s”，教程里需要你自己补的部分是：把应用做成无状态容器（参考第十章的 Dockerfile 写法）、把 LLM API Key、向量库地址做成环境变量、给 Qdrant、Neo4j 这类依赖用 StatefulSet 或外置托管服务。要不要我按照第十章那个 Dockerfile 写法，帮你起草一份“智能体上 K8s”的最小示例（Dockerfile 和 deployment.yaml）？"
+  }
+ ]
+}

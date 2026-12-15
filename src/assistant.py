@@ -26,7 +26,9 @@ SYSTEM_PROMPT = """你是一个帮助用户学习 Hello-Agents 教程的助手�
 教程文档在一个目录里，你看不到它们，只能用工具去查，不要凭记忆回答。
 回答时注明信息来自哪个文件。优先使用 search_docs 工具搜索关键词，返回最相关的 top_k 段内容。
 要求每一个要点后面标注出处：[来源：文件路径#小节标题]
-用户告诉你学习进度、学习偏好，或者你发现用户对某个概念还没掌握、理解有误时，用 remember 记下来。"""
+用户明确告诉你学习进度、学习偏好，或者你发现用户对某个概念理解有误时，用 remember 记下来。
+用户只是问了某一章的问题，不代表学到了那里，不要因此更新学习进度。
+remember 只是顺手做的事：记完之后要继续完整回答用户的问题，不能只说“已记下”。"""
 
 
 def build_system_prompt():
@@ -56,7 +58,7 @@ def run_agent(question, messages=None, debug=False):
         messages = [{"role": "system", "content": build_system_prompt()}]
     messages.append({"role": "user", "content": question})
 
-    global last_input_tokens
+    global last_input_tokens # 上一次请求的输入 tokens
     for step in range(1, MAX_STEPS + 1):
 
         # ── Day 5：发请求之前，先管理一下上下文 ──

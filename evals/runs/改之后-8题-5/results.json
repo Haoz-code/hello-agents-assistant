@@ -1,0 +1,20 @@
+{
+ "summary": {
+  "答对率": 1.0,
+  "引用正确率": 1.0,
+  "平均步数": 4.0,
+  "平均 tokens": 15838.0
+ },
+ "results": [
+  {
+   "id": 8,
+   "question": "LangGraph 的三个基本构成要素是什么？",
+   "correct": true,
+   "citation_ok": true,
+   "steps": 4,
+   "tokens": 15838,
+   "seconds": 11,
+   "answer": "LangGraph 的三个基本构成要素是**全局状态（State）、节点（Nodes）、边（Edges）**，三者合起来就是把智能体建模成一个状态机。该教程把这种状态机表示为一张有向图，它天然支持循环，适合做迭代、反思、自我修正这类工作流。[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n## 1. 全局状态（State）\n整个图的执行过程都围绕一个共享的状态对象进行。这个状态通常定义为一个 Python 的 `TypedDict`，可以包含任何需要追踪的信息，比如对话历史、中间结果、迭代次数等；所有节点都能读取并更新这个中心状态。[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n```python\nclass AgentState(TypedDict):\n    messages: List[str]      # 对话历史\n    current_task: str        # 当前任务\n    final_answer: str        # 最终答案\n```\n（上面这段代码是教程 6.5.1 节中的示例，来源同上）\n\n## 2. 节点（Nodes）\n每个节点都是一个 Python 函数：它接收当前状态作为输入，返回更新后的状态作为输出。节点是执行具体工作的单元，例如调用 LLM、执行工具。教程示例里，`planner_node` 负责制定计划并把计划追加进 `state[\"messages\"]`，`executor_node` 负责执行计划并写回结果。[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n## 3. 边（Edges）\n边负责连接节点并定义工作流的方向。最简单的边是**常规边**，它让一个节点的输出总是流向另一个固定的节点。LangGraph 最强大的地方在于**条件边（Conditional Edges）**：它通过一个判断函数检查当前状态，再动态决定下一步跳转到哪个节点，这正是实现循环和复杂分支的关键。[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n教程里的条件函数示例是：当 `len(state[\"messages\"]) < 3` 时返回 `\"continue_to_planner\"`；否则返回 `\"end_workflow\"`。其中返回的字符串要与添加条件边时定义的路由键匹配。（示例来源同上）\n\n## 三个要素如何组装\n先定义 State、Nodes、Edges，再把它们组装成一个可执行的工作流。核心 API 依次包括：用 `workflow = StateGraph(AgentState)` 初始化状态图并绑定状态结构；用 `add_node` 注册节点；用 `set_entry_point` 设置入口；用 `add_edge` 添加常规边；用 `add_conditional_edges(node, 判断函数, 路由映射)` 添加条件边；最后用 `app = workflow.compile()` 得到可执行的应用，并用 `app.stream(inputs)` 运行。[来源：chapter6/第六章 框架开发实践.md#6.5.1 LangGraph 的结构梳理]\n\n小提示：这一节位于**第六章 6.5「框架四：LangGraph」**，6.5.2 节紧接着有一个「三步问答助手」实战案例（理解、搜索、回答），会完整走一遍定义状态、创建节点、构建图、运行应用这四步。学到这里时，建议配合 6.5.2 节的代码一起练习。[来源：chapter6/第六章 框架开发实践.md#6.5.2 三步问答助手]\n\n另外说明一下：你现在已学完第四章。需要的话，我可以先继续帮你巩固 4.4.3 节的 ReflectionAgent 代码，也可以沿着第六章这条线继续。你想先走哪一边？"
+  }
+ ]
+}

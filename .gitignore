@@ -13,3 +13,6 @@ data/hello-agents/
 memory.json
 
 .DS_Store
+
+# 评测每道题的过程记录：很长，随时能重新生成，只提交 results.json
+evals/runs/**/*.log

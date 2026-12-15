@@ -155,6 +155,26 @@ if not message.tool_calls:      # None 和 [] 都算“没有工具调用”
 return message.content or "（模型没有给出文字回答）"    # content 是 None 或 "" 时，返回后面那段
 ```
 
+### `any` / `all`：有没有一个是 / 是不是全都是 ✍️　Day 7
+- `any(…)`：只要有一个是 True，就是 True
+- `all(…)`：全部是 True，才是 True
+
+```python
+synonyms = "提示词|prompt".split("|")
+any(w in text for w in synonyms)       # 回答里出现了任何一个同义词？（eval.py TODO 2）
+```
+
+括号里的 `w in text for w in synonyms` 和列表推导式一样，只是没有方括号。
+
+⚠️ `all([])` 是 True（一个都没有，也算“全都是”）。所以 `check_citations` 这种返回“问题列表”的函数，不要用 `all` 判断，直接写 `if 问题列表:`。
+
+### `True` 可以直接拿来加 👀　Day 7
+`True` 当 1 算，`False` 当 0 算。
+
+```python
+sum(r["correct"] for r in results)     # 答对了几道
+```
+
 ### 一行写完的 if（条件表达式）👀　Day 2
 `A if 条件 else B`：条件成立取 A，否则取 B。
 
@@ -268,6 +288,8 @@ def get_index():
     if _index is None:
         _index = ...                 # 只在第一次调用时建索引，之后直接用
 ```
+
+⚠️ 全局变量是函数的“隐藏输入”：参数里看不到，却会影响结果。Day 7 评测时，每道题开始前都要把 `assistant.last_input_tokens` 清零，否则上一题的值会带到下一题（Day 7）。
 
 ### 装饰器 `@` 👀　Day 3
 在函数上面加一行 `@xxx(...)`，意思是：函数定义完之后，**顺手交给 xxx 处理一下**。
