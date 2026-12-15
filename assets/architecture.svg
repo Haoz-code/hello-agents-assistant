@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1100" width="1280" height="1100" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Noto Sans SC','Source Han Sans SC',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2f7"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .title { font-size: 30px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 15px; fill: #64748b; }
+    .h { font-size: 17px; font-weight: 700; fill: #0f172a; }
+    .hs { font-size: 15px; font-weight: 700; fill: #0f172a; }
+    .t { font-size: 13.5px; fill: #334155; }
+    .ts { font-size: 12.5px; fill: #475569; }
+    .mono { font-family: 'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace; font-size: 12.5px; fill: #334155; }
+    .lbl { font-size: 12.5px; fill: #475569; }
+    .badge { font-size: 11.5px; font-weight: 700; }
+    .line { stroke: #475569; stroke-width: 1.6; fill: none; }
+    .dash { stroke-dasharray: 6 5; }
+  </style>
+
+  <!-- 背景 -->
+  <rect x="0" y="0" width="1280" height="1100" rx="18" fill="url(#bg)"/>
+
+  <!-- 标题 -->
+  <text x="640" y="52" text-anchor="middle" class="title">Hello-Agents 学习助手 · 架构图</text>
+  <text x="640" y="80" text-anchor="middle" class="subtitle">不用任何 Agent 框架，一周从零手写 · DeepSeek · 原生 tool calling · BM25 检索</text>
+
+  <!-- ───────── 第 1 层：用户 + 入口 + 评测 ───────── -->
+  <rect x="540" y="104" width="200" height="40" rx="20" fill="#0f172a" filter="url(#shadow)"/>
+  <text x="640" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">👤 用户在命令行提问</text>
+  <path d="M640,144 L640,170" class="line" marker-end="url(#arr)"/>
+
+  <rect x="480" y="172" width="320" height="64" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="500" y="199" class="h">app.py</text>
+  <text x="566" y="199" class="t">总入口</text>
+  <text x="500" y="222" class="mono">默认 ReAct · --plan · --reflect</text>
+  <rect x="734" y="182" width="54" height="20" rx="10" fill="#e2e8f0"/>
+  <text x="761" y="196" text-anchor="middle" class="badge" fill="#475569">Day 6</text>
+
+  <rect x="900" y="172" width="330" height="64" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="6 4" filter="url(#shadow)"/>
+  <text x="920" y="199" class="h">eval.py</text>
+  <text x="988" y="199" class="t">评测：10 道固定的题</text>
+  <text x="920" y="222" class="ts">答对率 · 引用正确率 · 平均步数 · 平均 tokens</text>
+  <rect x="1164" y="182" width="54" height="20" rx="10" fill="#fed7aa"/>
+  <text x="1191" y="196" text-anchor="middle" class="badge" fill="#9a3412">Day 7</text>
+  <path d="M1110,236 L1110,286" class="line dash" marker-end="url(#arr)"/>
+  <text x="1120" y="266" class="lbl">批量调用</text>
+
+  <!-- 入口 → 三种范式 -->
+  <path d="M540,236 C540,262 280,256 280,286" class="line" marker-end="url(#arr)"/>
+  <path d="M640,236 L640,286" class="line" marker-end="url(#arr)"/>
+  <path d="M740,236 C740,262 960,256 960,286" class="line" marker-end="url(#arr)"/>
+  <rect x="378" y="250" width="64" height="22" rx="11" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="410" y="265" text-anchor="middle" class="mono" fill="#6d28d9">--plan</text>
+  <rect x="616" y="250" width="48" height="22" rx="11" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="640" y="265" text-anchor="middle" class="mono" fill="#1d4ed8">默认</text>
+  <rect x="808" y="250" width="84" height="22" rx="11" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="850" y="265" text-anchor="middle" class="mono" fill="#6d28d9">--reflect</text>
+
+  <!-- ───────── 第 2 层：三种范式 ───────── -->
+  <rect x="110" y="288" width="340" height="112" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="130" y="317" class="h">Plan-and-Solve</text>
+  <text x="130" y="341" class="t">planner.py · 先列计划，再逐步执行</text>
+  <text x="130" y="364" class="mono">P = plan(q) → s_i = solve(q, P, s_1…s_i-1)</text>
+  <text x="130" y="386" class="ts">每一步都是一次新的 run_agent</text>
+  <rect x="384" y="300" width="54" height="20" rx="10" fill="#ede9fe"/>
+  <text x="411" y="314" text-anchor="middle" class="badge" fill="#6d28d9">Day 6</text>
+
+  <rect x="470" y="288" width="340" height="112" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="490" y="317" class="h">ReAct</text>
+  <text x="490" y="341" class="t">走一步看一步，直接调用 run_agent</text>
+  <text x="490" y="364" class="mono">想 → 用工具 → 看结果 → 再想 …</text>
+  <text x="490" y="386" class="ts">三种范式真正干活的都是它</text>
+  <rect x="744" y="300" width="54" height="20" rx="10" fill="#dbeafe"/>
+  <text x="771" y="314" text-anchor="middle" class="badge" fill="#1d4ed8">Day 3</text>
+
+  <rect x="830" y="288" width="340" height="112" rx="14" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="850" y="317" class="h">Reflection</text>
+  <text x="850" y="341" class="t">reflection.py · 答完先检查，有问题就改</text>
+  <text x="850" y="364" class="ts">① 代码：出处里的文件和小节存不存在</text>
+  <text x="850" y="386" class="ts">② 模型：对照原文评审 · 最多改 2 轮</text>
+  <rect x="1104" y="300" width="54" height="20" rx="10" fill="#ede9fe"/>
+  <text x="1131" y="314" text-anchor="middle" class="badge" fill="#6d28d9">Day 6</text>
+
+  <!-- 范式 → 核心循环 -->
+  <path d="M280,400 C280,430 430,424 430,456" class="line" marker-end="url(#arr)"/>
+  <path d="M640,400 L640,456" class="line" marker-end="url(#arr)"/>
+  <path d="M1000,400 C1000,430 850,424 850,456" class="line" marker-end="url(#arr)"/>
+  <text x="214" y="434" class="lbl">每一步调用一次</text>
+  <text x="972" y="434" class="lbl">回答 + 带着 messages 修改</text>
+
+  <!-- ───────── 第 3 层：核心循环 ───────── -->
+  <rect x="330" y="458" width="620" height="262" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="2.2" filter="url(#shadow)"/>
+  <rect x="330" y="458" width="620" height="44" rx="16" fill="#2563eb"/>
+  <rect x="330" y="486" width="620" height="16" fill="#2563eb"/>
+  <text x="352" y="487" font-size="17" font-weight="700" fill="#ffffff">assistant.py · run_agent 核心循环</text>
+  <text x="928" y="487" text-anchor="end" font-size="13" fill="#dbeafe">最多 10 步 · Day 3</text>
+
+  <!-- 循环四个节点 -->
+  <rect x="362" y="524" width="210" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="378" y="548" class="hs">① 整理上下文</text>
+  <text x="378" y="570" class="ts">清理旧工具结果 · 必要时压缩</text>
+
+  <rect x="708" y="524" width="210" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="724" y="548" class="hs">② 调用模型</text>
+  <text x="724" y="570" class="mono">chat(messages, tools)</text>
+
+  <rect x="708" y="640" width="210" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="724" y="664" class="hs">③ 执行工具</text>
+  <text x="724" y="686" class="mono">run_tool(名字, 参数)</text>
+
+  <rect x="362" y="640" width="210" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="378" y="664" class="hs">④ 结果追加进 messages</text>
+  <text x="378" y="686" class="ts">role: tool · 用 tool_call_id 配对</text>
+
+  <path d="M572,553 L704,553" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M813,582 L813,636" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+  <text x="822" y="614" font-size="12.5" fill="#1d4ed8">有 tool_calls</text>
+  <path d="M708,669 L576,669" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M467,640 L467,586" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+  <text x="476" y="618" font-size="12.5" fill="#1d4ed8">下一步</text>
+
+  <!-- 出口：最终答案 -->
+  <path d="M760,582 C760,606 700,611 664,611" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arrGreen)"/>
+  <rect x="556" y="596" width="106" height="30" rx="15" fill="#d1fae5" stroke="#10b981" stroke-width="1.4"/>
+  <text x="609" y="616" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">✓ 最终答案</text>
+  <text x="676" y="640" font-size="12" fill="#047857">没有 tool_calls</text>
+
+  <!-- ───────── 左边：记忆 ───────── -->
+  <rect x="30" y="458" width="270" height="262" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="50" y="488" class="h">memory.py</text>
+  <rect x="234" y="472" width="54" height="20" rx="10" fill="#d1fae5"/>
+  <text x="261" y="486" text-anchor="middle" class="badge" fill="#047857">Day 5</text>
+  <text x="50" y="518" class="hs" fill="#047857">短期记忆（管 messages）</text>
+  <text x="50" y="542" class="ts">· 旧的工具结果 → 一句占位说明</text>
+  <text x="62" y="561" class="ts">只保留最近 6 条原文</text>
+  <text x="50" y="584" class="ts">· 上一步超过 8000 tokens</text>
+  <text x="62" y="603" class="ts">→ 早期对话压缩成摘要</text>
+  <text x="50" y="637" class="hs" fill="#047857">长期记忆（存在文件里）</text>
+  <text x="50" y="661" class="ts">· 启动时放进 system prompt</text>
+  <text x="50" y="684" class="ts">· 由 remember 工具写入</text>
+  <path d="M300,553 L358,553" stroke="#059669" stroke-width="1.6" stroke-dasharray="6 5" fill="none" marker-end="url(#arrGreen)"/>
+
+  <!-- ───────── 右边：模型 ───────── -->
+  <rect x="990" y="470" width="260" height="96" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="1010" y="500" class="h">llm.py</text>
+  <rect x="1184" y="484" width="54" height="20" rx="10" fill="#fef3c7"/>
+  <text x="1211" y="498" text-anchor="middle" class="badge" fill="#b45309">Day 1</text>
+  <text x="1010" y="525" class="t">全项目唯一和模型打交道的地方</text>
+  <text x="1010" y="549" class="mono">chat() · chat_json()</text>
+  <path d="M918,546 L986,546" class="line" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="964" y="596" class="lbl">→ messages + 工具说明书</text>
+  <text x="964" y="616" class="lbl">← tool_calls 或最终答案</text>
+
+  <path d="M1170,566 L1170,640" class="line" marker-end="url(#arr)"/>
+  <rect x="1060" y="642" width="200" height="56" rx="28" fill="#1e293b" filter="url(#shadow)"/>
+  <text x="1160" y="666" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">DeepSeek API</text>
+  <text x="1160" y="686" text-anchor="middle" font-size="12" fill="#cbd5e1">OpenAI 兼容接口</text>
+
+  <!-- ───────── 第 4 层：工具箱 ───────── -->
+  <path d="M813,698 L813,770" class="line" marker-end="url(#arr)"/>
+  <rect x="300" y="772" width="680" height="96" rx="14" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="320" y="800" class="h">toolbox.py</text>
+  <text x="420" y="800" class="t">工具箱 · 用 @tool 登记，自动生成说明书</text>
+  <rect x="884" y="786" width="84" height="20" rx="10" fill="#ccfbf1"/>
+  <text x="926" y="800" text-anchor="middle" class="badge" fill="#0f766e">Day 3–5</text>
+
+  <g font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace" font-size="13" fill="#0f766e" text-anchor="middle">
+    <rect x="318" y="818" width="98" height="32" rx="8" fill="#ffffff" stroke="#5eead4"/><text x="367" y="839">remember</text>
+    <rect x="426" y="818" width="110" height="32" rx="8" fill="#ffffff" stroke="#5eead4"/><text x="481" y="839">search_docs</text>
+    <rect x="546" y="818" width="80" height="32" rx="8" fill="#ffffff" stroke="#5eead4"/><text x="586" y="839">grep</text>
+    <rect x="636" y="818" width="92" height="32" rx="8" fill="#ffffff" stroke="#5eead4"/><text x="682" y="839">list_dir</text>
+    <rect x="738" y="818" width="100" height="32" rx="8" fill="#ffffff" stroke="#5eead4"/><text x="788" y="839">read_file</text>
+    <rect x="848" y="818" width="110" height="32" rx="8" fill="#ffffff" stroke="#5eead4"/><text x="903" y="839">write_note</text>
+  </g>
+
+  <!-- ───────── 第 5 层：检索与数据 ───────── -->
+  <!-- memory.json -->
+  <path d="M165,720 L165,926" stroke="#059669" stroke-width="1.6" stroke-dasharray="6 5" fill="none" marker-end="url(#arrGreen)"/>
+  <text x="174" y="780" font-size="12.5" fill="#047857">读写</text>
+  <path d="M367,850 C367,900 250,896 236,926" class="line" marker-end="url(#arr)"/>
+
+  <g>
+    <path d="M90,936 L90,986 A75,12 0 0 0 240,986 L240,936" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <ellipse cx="165" cy="936" rx="75" ry="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <text x="165" y="972" text-anchor="middle" class="hs">memory.json</text>
+    <text x="165" y="1018" text-anchor="middle" class="ts">学习进度 · 偏好 · 薄弱概念</text>
+  </g>
+
+  <!-- retrieval -->
+  <path d="M481,850 L481,922" class="line" marker-end="url(#arr)"/>
+  <rect x="376" y="924" width="210" height="72" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="394" y="950" class="hs">retrieval.py</text>
+  <rect x="520" y="936" width="54" height="20" rx="10" fill="#e2e8f0"/>
+  <text x="547" y="950" text-anchor="middle" class="badge" fill="#475569">Day 4</text>
+  <text x="394" y="974" class="ts">按标题切块 → BM25 打分</text>
+  <text x="394" y="990" class="ts">返回带出处的段落</text>
+  <path d="M586,960 L640,960" class="line" marker-end="url(#arr)"/>
+
+  <!-- docs -->
+  <path d="M586,850 C586,890 690,892 700,926" class="line" marker-end="url(#arr)"/>
+  <path d="M682,850 L700,926" class="line" marker-end="url(#arr)"/>
+  <path d="M788,850 C788,890 712,892 704,926" class="line" marker-end="url(#arr)"/>
+  <g>
+    <path d="M642,936 L642,986 A60,12 0 0 0 762,986 L762,936" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <ellipse cx="702" cy="936" rx="60" ry="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <text x="702" y="972" text-anchor="middle" class="hs">教程 docs</text>
+    <text x="702" y="1018" text-anchor="middle" class="ts">Hello-Agents 16 章</text>
+  </g>
+
+  <!-- notes -->
+  <path d="M903,850 L903,926" class="line" marker-end="url(#arr)"/>
+  <g>
+    <path d="M848,936 L848,986 A55,12 0 0 0 958,986 L958,936" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <ellipse cx="903" cy="936" rx="55" ry="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <text x="903" y="972" text-anchor="middle" class="hs">notes/</text>
+    <text x="903" y="1018" text-anchor="middle" class="ts">保存的 markdown 笔记</text>
+  </g>
+
+  <!-- ───────── 图例 ───────── -->
+  <g transform="translate(1010,880)">
+    <rect x="0" y="0" width="240" height="160" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="16" y="26" class="hs">图例</text>
+    <rect x="16" y="40" width="14" height="14" rx="3" fill="#ede9fe" stroke="#8b5cf6"/><text x="38" y="52" class="ts">规划、反思（套在外面的一层）</text>
+    <rect x="16" y="64" width="14" height="14" rx="3" fill="#dbeafe" stroke="#3b82f6"/><text x="38" y="76" class="ts">核心循环</text>
+    <rect x="16" y="88" width="14" height="14" rx="3" fill="#d1fae5" stroke="#10b981"/><text x="38" y="100" class="ts">记忆</text>
+    <path d="M16,122 L44,122" class="line" marker-end="url(#arr)"/><text x="54" y="126" class="ts">调用</text>
+    <path d="M110,122 L138,122" class="line dash" marker-end="url(#arr)"/><text x="148" y="126" class="ts">读写 / 整理</text>
+    <text x="16" y="148" class="ts">Day N：这个模块是哪天写的</text>
+  </g>
+</svg>

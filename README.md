@@ -26,33 +26,7 @@ python src/eval.py                                    # 用 10 道固定的题�
 
 ## 架构
 
-```mermaid
-flowchart TD
-    U["用户在命令行提问"] --> APP["app.py 总入口"]
-
-    APP -->|默认| RA
-    APP -->|--plan| PL["planner.py<br/>Plan-and-Solve<br/>先列计划，每一步调用一次 run_agent"]
-    APP -->|--reflect| RF["reflection.py<br/>Reflection<br/>答完检查出处，有问题带着 messages 再改"]
-    PL --> RA
-    RF --> RA
-
-    subgraph CORE["assistant.py：核心循环 run_agent，最多 10 步"]
-        RA["① 管理上下文<br/>② 发请求<br/>③ 有 tool_calls 就执行工具，结果追加进 messages<br/>④ 没有 tool_calls 就是最终答案"]
-    end
-
-    RA <-->|"messages + 工具说明书<br/>⇄ tool_calls 或答案"| LLM["llm.py<br/>chat() → DeepSeek"]
-    RA -->|"run_tool(名字, 参数)"| TB["toolbox.py 工具箱<br/>search_docs · grep · list_dir · read_file<br/>write_note · remember"]
-
-    MEMPY["memory.py<br/>短期：清理旧工具结果、压缩摘要<br/>长期：读写 memory.json"] -.->|"每一步之前整理 messages"| RA
-    MEMPY -.->|"启动时把长期记忆放进 system prompt"| RA
-
-    TB --> RET["retrieval.py<br/>按标题切块 + BM25 检索"]
-    RET --> DOCS[("教程 docs")]
-    TB --> DOCS
-    TB --> NOTES[("notes/ 笔记")]
-    TB --> MEMJSON[("memory.json")]
-    MEMPY --> MEMJSON
-```
+![架构图](assets/architecture.svg)
 
 三种范式里真正干活的都是同一个 `run_agent`。Plan-and-Solve 在它**前面**加了规划，Reflection 在它**后面**加了检查。
 
