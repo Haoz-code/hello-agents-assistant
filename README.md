@@ -26,8 +26,6 @@
 
 它不是一个多厉害的项目。如果你也正处在"学了很多，却说不清自己会什么"的阶段，希望它能让你相信：**从一个最小的循环开始，一天往前走一点，是能走出来的。**
 
-> 关于 AI：学习过程中，我用 Claude Code 当老师。它负责出每天的任务卡和带 TODO 的代码骨架，我负责预测、填空、跑实验、写笔记。AI 没有让学习变得没意义，反而让我能更快地碰到真正的问题。
-
 ## 它能做什么
 
 一个帮你学 Hello-Agents 教程本身的命令行 Agent：
@@ -176,9 +174,8 @@ python src/eval.py                                                          # �
 
 ## 致谢
 
-- [Datawhale Hello-Agents](https://github.com/datawhalechina/hello-agents)：这个项目学的、查的都是这本教程
-- [DeepSeek](https://www.deepseek.com/)：提供模型
-- [Claude Code](https://claude.com/claude-code)：这一周的老师
+- [Datawhale Hello-Agents](https://github.com/datawhalechina/hello-agents)
+- [DeepSeek](https://www.deepseek.com/)
 
 ## 许可证
 
