@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Noto Sans SC','Source Han Sans SC',sans-serif">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="track" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="0.45" stop-color="#10b981"/>
+      <stop offset="0.75" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .title { font-size: 30px; font-weight: 700; fill: #0f172a; }
+    .subtitle { font-size: 15px; fill: #64748b; }
+    .phase { font-size: 13px; font-weight: 700; }
+    .day { font-size: 12.5px; fill: #64748b; }
+    .topic { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .file { font-family: 'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace; font-size: 12px; fill: #64748b; }
+    .quote { font-size: 13.5px; fill: #334155; }
+    .num { font-size: 30px; font-weight: 800; }
+    .numlbl { font-size: 14px; fill: #475569; }
+  </style>
+
+  <rect width="1280" height="560" rx="18" fill="url(#bg)"/>
+
+  <text x="640" y="56" text-anchor="middle" class="title">7 天，从零手写一个 Agent</text>
+  <text x="640" y="86" text-anchor="middle" class="subtitle">学完 Hello-Agents 之后，不用任何框架，把每一章的概念亲手写一遍</text>
+
+  <!-- 阶段 -->
+  <g class="phase">
+    <path d="M60,122 L60,114 L548,114 L548,122" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="304" y="108" text-anchor="middle" fill="#1d4ed8">打地基：和模型对话、让它用工具</text>
+    <path d="M576,122 L576,114 L892,114 L892,122" fill="none" stroke="#10b981" stroke-width="1.5"/>
+    <text x="734" y="108" text-anchor="middle" fill="#047857">加能力：会查资料、会记事</text>
+    <path d="M920,122 L920,114 L1064,114 L1064,122" fill="none" stroke="#8b5cf6" stroke-width="1.5"/>
+    <text x="992" y="108" text-anchor="middle" fill="#6d28d9">加控制</text>
+    <path d="M1092,122 L1092,114 L1236,114 L1236,122" fill="none" stroke="#f97316" stroke-width="1.5"/>
+    <text x="1164" y="108" text-anchor="middle" fill="#c2410c">量效果</text>
+  </g>
+
+  <!-- 时间线 -->
+  <rect x="124" y="142" width="1032" height="6" rx="3" fill="url(#track)"/>
+
+  <!-- 节点和卡片：卡片 x = 44 + i*172，中心 = x + 80 -->
+  <g text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">
+    <circle cx="124" cy="145" r="20" fill="#3b82f6" stroke="#ffffff" stroke-width="3"/><text x="124" y="150">1</text>
+    <circle cx="296" cy="145" r="20" fill="#3b82f6" stroke="#ffffff" stroke-width="3"/><text x="296" y="150">2</text>
+    <circle cx="468" cy="145" r="20" fill="#3b82f6" stroke="#ffffff" stroke-width="3"/><text x="468" y="150">3</text>
+    <circle cx="640" cy="145" r="20" fill="#10b981" stroke="#ffffff" stroke-width="3"/><text x="640" y="150">4</text>
+    <circle cx="812" cy="145" r="20" fill="#10b981" stroke="#ffffff" stroke-width="3"/><text x="812" y="150">5</text>
+    <circle cx="984" cy="145" r="20" fill="#8b5cf6" stroke="#ffffff" stroke-width="3"/><text x="984" y="150">6</text>
+    <circle cx="1156" cy="145" r="20" fill="#f97316" stroke="#ffffff" stroke-width="3"/><text x="1156" y="150">7</text>
+  </g>
+
+  <!-- Day 1 -->
+  <g transform="translate(44,180)">
+    <rect width="160" height="204" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+    <rect width="160" height="6" rx="3" fill="#3b82f6"/>
+    <text x="16" y="30" class="day">Day 1 · 12-04</text>
+    <text x="16" y="58" class="topic">地基</text>
+    <text x="16" y="80" class="file">llm.py</text>
+    <line x1="16" y1="96" x2="144" y2="96" stroke="#e2e8f0"/>
+    <text x="16" y="122" class="quote">模型的全部认知，</text>
+    <text x="16" y="144" class="quote">就是这次发给它的</text>
+    <text x="16" y="166" class="quote">messages</text>
+  </g>
+  <!-- Day 2 -->
+  <g transform="translate(216,180)">
+    <rect width="160" height="204" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+    <rect width="160" height="6" rx="3" fill="#3b82f6"/>
+    <text x="16" y="30" class="day">Day 2 · 12-04</text>
+    <text x="16" y="58" class="topic">手写 ReAct</text>
+    <text x="16" y="80" class="file">agent.py</text>
+    <line x1="16" y1="96" x2="144" y2="96" stroke="#e2e8f0"/>
+    <text x="16" y="122" class="quote">模型只负责“说”，</text>
+    <text x="16" y="144" class="quote">真正执行工具的</text>
+    <text x="16" y="166" class="quote">是我的代码</text>
+  </g>
+  <!-- Day 3 -->
+  <g transform="translate(388,180)">
+    <rect width="160" height="204" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+    <rect width="160" height="6" rx="3" fill="#3b82f6"/>
+    <text x="16" y="30" class="day">Day 3 · 12-05</text>
+    <text x="16" y="58" class="topic">原生工具调用</text>
+    <text x="16" y="80" class="file">toolbox.py</text>
+    <line x1="16" y1="96" x2="144" y2="96" stroke="#e2e8f0"/>
+    <text x="16" y="122" class="quote">tool calling</text>
+    <text x="16" y="144" class="quote">带来的是可靠，</text>
+    <text x="16" y="166" class="quote">不是省钱</text>
+  </g>
+  <!-- Day 4 -->
+  <g transform="translate(560,180)">
+    <rect width="160" height="204" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+    <rect width="160" height="6" rx="3" fill="#10b981"/>
+    <text x="16" y="30" class="day">Day 4 · 12-05</text>
+    <text x="16" y="58" class="topic">检索 RAG</text>
+    <text x="16" y="80" class="file">retrieval.py</text>
+    <line x1="16" y1="96" x2="144" y2="96" stroke="#e2e8f0"/>
+    <text x="16" y="122" class="quote">检索解决“去哪找”，</text>
+    <text x="16" y="144" class="quote">不保证找得对、</text>
+    <text x="16" y="166" class="quote">引用得对</text>
+  </g>
+  <!-- Day 5 -->
+  <g transform="translate(732,180)">
+    <rect width="160" height="204" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+    <rect width="160" height="6" rx="3" fill="#10b981"/>
+    <text x="16" y="30" class="day">Day 5 · 12-08</text>
+    <text x="16" y="58" class="topic">记忆</text>
+    <text x="16" y="80" class="file">memory.py</text>
+    <line x1="16" y1="96" x2="144" y2="96" stroke="#e2e8f0"/>
+    <text x="16" y="122" class="quote">上下文工程：</text>
+    <text x="16" y="144" class="quote">决定每一步让模型</text>
+    <text x="16" y="166" class="quote">看到什么</text>
+  </g>
+  <!-- Day 6 -->
+  <g transform="translate(904,180)">
+    <rect width="160" height="204" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+    <rect width="160" height="6" rx="3" fill="#8b5cf6"/>
+    <text x="16" y="30" class="day">Day 6 · 12-14</text>
+    <text x="16" y="58" class="topic">规划与反思</text>
+    <text x="16" y="80" class="file">planner.py 等</text>
+    <line x1="16" y1="96" x2="144" y2="96" stroke="#e2e8f0"/>
+    <text x="16" y="122" class="quote">能用代码检查的，</text>
+    <text x="16" y="144" class="quote">就不要交给模型</text>
+  </g>
+  <!-- Day 7 -->
+  <g transform="translate(1076,180)">
+    <rect width="160" height="204" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+    <rect width="160" height="6" rx="3" fill="#f97316"/>
+    <text x="16" y="30" class="day">Day 7 · 12-15</text>
+    <text x="16" y="58" class="topic">评测</text>
+    <text x="16" y="80" class="file">eval.py</text>
+    <line x1="16" y1="96" x2="144" y2="96" stroke="#e2e8f0"/>
+    <text x="16" y="122" class="quote">改得好不好，</text>
+    <text x="16" y="144" class="quote">要靠固定的题</text>
+    <text x="16" y="166" class="quote">和数字来判断</text>
+  </g>
+
+  <!-- 数字 -->
+  <g text-anchor="middle">
+    <rect x="44" y="414" width="280" height="110" rx="14" fill="#ffffff" filter="url(#shadow)"/>
+    <text x="184" y="466" class="num" fill="#2563eb">0</text>
+    <text x="184" y="496" class="numlbl">个 Agent 框架，全部手写</text>
+
+    <rect x="348" y="414" width="280" height="110" rx="14" fill="#ffffff" filter="url(#shadow)"/>
+    <text x="488" y="466" class="num" fill="#059669">≈ 1,500</text>
+    <text x="488" y="496" class="numlbl">行 Python（含大量中文注释）</text>
+
+    <rect x="652" y="414" width="280" height="110" rx="14" fill="#ffffff" filter="url(#shadow)"/>
+    <text x="792" y="466" class="num" fill="#7c3aed">3 种范式</text>
+    <text x="792" y="496" class="numlbl">ReAct · Plan-and-Solve · Reflection</text>
+
+    <rect x="956" y="414" width="280" height="110" rx="14" fill="#ffffff" filter="url(#shadow)"/>
+    <text x="1096" y="466" class="num" fill="#ea580c">65% → 85%</text>
+    <text x="1096" y="496" class="numlbl">引用正确率：ReAct → Reflection</text>
+  </g>
+</svg>
